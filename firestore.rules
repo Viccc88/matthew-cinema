@@ -4,6 +4,21 @@ service cloud.firestore {
   function verified() {return request.auth != null && request.auth.token.email_verified == true;}
   function admin() {return verified() && request.auth.token.email == get(/databases/$(database)/documents/private/admin).data.email;}
   match /private/admin {allow get: if admin();}
+  match /public/poster {
+    allow read: if true;
+    allow create,update: if admin() && request.resource.data.keys().hasOnly(['image'])
+      && request.resource.data.image is string && request.resource.data.image.size()<=800000;
+  }
+  match /reviews/{uid} {
+    allow read: if true;
+    allow create,update: if verified() && request.auth.uid==uid && validReview(request.resource.data);
+    allow delete: if verified() && (request.auth.uid==uid || admin());
+    function validReview(r) {
+      return r.keys().hasOnly(['name','rating','body']) && r.rating is int &&
+        r.rating>=1 && r.rating<=5 && r.name is string && r.name.size()>=1 &&
+        r.name.size()<=36 && r.body is string && r.body.size()>=1 && r.body.size()<=2000;
+    }
+  }
   match /private/barPayment {
     allow get: if verified() &&
       get(/databases/$(database)/documents/tickets/$(request.auth.uid)).data.bar.status == 'pending';

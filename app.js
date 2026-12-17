@@ -1,8 +1,9 @@
 import {premiere} from './data/schedule.js?v=bar'
+import {filmPage,filmAdmin,closeFilm} from './film.js'
 import {seats,hall} from './data/hall.js'
 import config from './data/cloud.js'
 import * as f from './assets/services.js'
-import {control,stopControl} from './control.js?v=phone'
+import {control,stopControl} from './control.js?v=film'
 import {shop,closeBar,watchPayment,ticketStatus,payment} from './bar.js?v=phone'
 const $=q=>document.querySelector(q), main=$('main')
 const film='6 комнат в майнкрафте'
@@ -27,7 +28,11 @@ function home(){
  <section class="movie"><img class="poster" src="assets/poster.svg" alt="Постер фильма"><div><span class="tag">Премьера</span><h2>${film}</h2>
  <button class="show" aria-label="Выбрать сеанс ${show.time}"><b>${show.time}</b>Бесплатно<span>${hall}</span><span>→</span></button>
  <small>${rates}</small><br>
- <small>${ready?'Свободно мест — '+(8-busy.size)+' из 8':'Один сеанс'}</small>${venue}</div></section>`
+ <small id="free">${ready?'Свободно мест — '+(8-busy.size)+' из 8':'Один сеанс'}</small>${venue}</div></section>
+ <section class="partners"><h3>Спонсоры показа</h3><div>
+ <b>Vic Банк</b><b>OpenAI</b><b>Matthew Cinema</b><b>Красное &amp; Белое</b><b>ТБанк</b><b>Anthropic</b>
+ </div></section><section id="reviews"></section>`
+ filmPage(db,auth)
  $('.show').onclick=()=>location.hash='seats'
 }
 function map(){
@@ -136,9 +141,10 @@ function pay(){
 }
 async function render(){
  const current=++page
- stopControl();closeBar();watchPayment(db,auth)
+ stopControl();closeBar();closeFilm();watchPayment(db,auth)
  const id=document.body.id,hash=location.hash
  $('#logout').hidden=!auth.currentUser
+ if(id==='index'&&hash==='#reviews'&&!auth.currentUser?.emailVerified)return login()
  if(id==='index'&&!['#pay','#seats'].includes(hash))return home()
  if(id==='index'&&hash==='#seats')return map()
  if(id==='bar')return shop(db,auth,false)
@@ -152,7 +158,7 @@ async function render(){
  try{
    if(id==='admin'){
      await f.getDoc(f.doc(db,'private/admin'))
-     if(current===page){if(hash==='#bar')shop(db,auth,true);else control(db,show,showRef,label)}
+     if(current===page){if(hash==='#bar')shop(db,auth,true);else {control(db,show,showRef,label);filmAdmin(db)}}
    }else{
      const t=(await f.getDoc(mine())).data()
      if(current!==page)return
@@ -164,8 +170,10 @@ async function render(){
 $('#logout').onclick=async()=>{await f.signOut(auth);location.href='./'}
 window.onhashchange=()=>{scrollTo(0,0);render()}
 window.onpageshow=e=>{if(e.persisted)location.reload()}
-window.onpagehide=()=>{stopControl();closeBar()}
+window.onpagehide=()=>{stopControl();closeBar();closeFilm()}
 function refresh(){
+ if($('#free')){$('#free').textContent='Свободно мест — '+(8-busy.size)+' из 8';return}
+ if(location.hash==='#reviews')return
  if(document.body.id==='index'&&location.hash!=='#pay')render()
 }
 await auth.authStateReady()

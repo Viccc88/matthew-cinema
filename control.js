@@ -18,11 +18,12 @@ export function control(db,show,ref,label){
  $('main').innerHTML=`<h1>Управление кинотеатром</h1>
  <a class="primary" href="#bar">Товары и фото кинобара →</a><form><h3>Перенести премьеру</h3><label>Дата<input type="date" required></label><label>Время<input type="time" required></label>
  <p>Изменения появятся и в уже купленных билетах.</p><button class="primary">Сохранить</button><output></output></form>
+ <details id="film-tools" class="panel"><summary>Постер и рецензии</summary></details>
  <section class="panel"><h2>Проверка билетов</h2>
  <div class="stations"><button data-mode="bar" aria-pressed="false">Касса кинобара</button><button data-mode="hall" aria-pressed="false">Вход в зал</button></div>
  <p id="hint">Выберите, где сканируете билет.</p>
  <video muted playsinline hidden></video><output role="status"></output><button class="primary" id="scan" disabled>Сканировать QR</button>
- <p></p><label>Или загрузите фотографию QR-кода<input type="file" accept="image/*" disabled></label></section>
+ <p></p><label>Или загрузите фотографию QR-кода<input id="scan-file" type="file" accept="image/*" disabled></label></section>
  <section class="panel orders"><h2>Оформленные билеты</h2>
  <div class="filters" aria-label="Статус билета"></div>
  <output id="result" aria-live="polite"></output>
@@ -87,7 +88,7 @@ export function control(db,show,ref,label){
      $('form output').textContent='Сохранено'
    }catch{$('form output').textContent='Не удалось сохранить дату.'}
  }
- let video=$('video'),out=$('[role=status]'),button=$('#scan'),file=$('[type=file]')
+ let video=$('video'),out=$('[role=status]'),button=$('#scan'),file=$('#scan-file')
  const stations=[...document.querySelectorAll('.stations button')]
  let mode
  function stop(){stopCamera();video.hidden=true;button.textContent=mode==='bar'?'Сканировать для выдачи':'Сканировать для входа'}
