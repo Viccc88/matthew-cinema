@@ -109,4 +109,8 @@ main.wrap{padding-top:26px}
 .actions{margin-top:14px}
 .actions .remove{color:#ffa5a5;background:#49252a}
 .actions .remove:hover{background:#65282c;color:white}
+.ticket-limit{max-width:650px;border-left:4px solid #ef4141;padding:4px 16px}
+.ticket-limit h1{font-size:24px;margin-bottom:8px}
+.ticket-limit p{margin:0}
+@media print{.ticket-limit{display:none}}
 @media(max-width:480px){.filters,.actions{font-size:13px;gap:7px}.orders .row{gap:4px}}

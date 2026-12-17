@@ -91,12 +91,13 @@ function login(){
    })
  }
 }
-function ticket(t){
+function ticket(t,duplicate=false){
  if(!t){main.innerHTML=back+'<h1>Мои билеты</h1><p>Вы пока не купили билет.</p>';return}
  const qr=f.qrcode(0,'M')
  qr.addData('MC1-'+t.code)
  qr.make()
- main.innerHTML=back+`<article class="panel"><b>Matthew Cinema</b><h2>${film}</h2><p>${info()}</p>
+ const notice=duplicate?'<div role="status" class="ticket-limit"><h1>У вас уже есть билет</h1><p>На этот сеанс можно иметь только 1 билет. Вот ваш билет с QR-кодом.</p></div>':''
+ main.innerHTML=back+notice+`<article class="panel"><b>Matthew Cinema</b><h2>${film}</h2><p>${info()}</p>
  ${venue}<b>${label(t.seat)} · ${money(t.price??250)}</b><div class="qr">${qr.createSvgTag(6,24)}</div>Заказ № ${t.code.slice(0,10).toUpperCase()}
  <p>${t.used?'Проход уже отмечен':'Покажите QR-код при входе'}</p></article><button class="primary">Распечатать билеты</button>`
  $('article+button').onclick=()=>window.print()
@@ -110,8 +111,9 @@ function pay(){
    const seat=String(selected),ref=f.doc(db,'sold',seat),owner=mine(),code=crypto.randomUUID().replaceAll('-','')
    const original=info()
    try{
-     await f.runTransaction(db,async tx=>{
-       if((await tx.get(owner)).exists())return
+     const existing=await f.runTransaction(db,async tx=>{
+       const previous=await tx.get(owner)
+       if(previous.exists())return previous.data()
        if((await tx.get(ref)).exists())throw Error('Место уже куплено.')
        const now=(await tx.get(showRef)).data()||premiere
        if(original!==info()||now.date!==show.date||now.time!==show.time)throw Error('Сеанс перенесён.')
@@ -119,6 +121,7 @@ function pay(){
        tx.set(ref,{taken:true})
      })
      sessionStorage.removeItem('mcSeat')
+     if(existing)return ticket(existing,true)
      main.innerHTML='<h1>Оплата прошла</h1>'
      setTimeout(()=>location.replace('tickets.html'),1100)
    }catch(err){
@@ -148,7 +151,7 @@ async function render(){
    }else{
      const t=(await f.getDoc(mine())).data()
      if(current!==page)return
-     if(id==='tickets'||t)ticket(t)
+     if(id==='tickets'||t)ticket(t,id!=='tickets')
      else pay()
    }
  }catch(e){if(current===page)main.innerHTML=back+'<p>'+(e.code==='permission-denied'?'Доступ запрещён.':'Не удалось получить данные. Обновите страницу.')+'</p>'}
