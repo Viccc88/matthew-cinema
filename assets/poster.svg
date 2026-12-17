@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600">
+<defs><linearGradient id="g" x2=".8" y2="1"><stop stop-color="#34373b"/><stop offset="1" stop-color="#181a1d"/></linearGradient></defs>
+<path fill="url(#g)" d="M0 0H400V600H0Z"/>
+<g fill="none" stroke="#96999d" stroke-width="4" stroke-linejoin="round"><rect x="163" y="239" width="74" height="68" rx="8"/><path d="M178 239v68m44-68v68m-59-51h15m44 0h15m-74 17h74m-74 17h15m44 0h15"/></g>
+<text fill="#bec0c2" font-family="Arial,sans-serif" font-size="24" x="200" y="359" text-anchor="middle">Постер скоро</text></svg>
