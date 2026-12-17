@@ -1,8 +1,9 @@
-import {premiere} from './data/schedule.js?v=2'
+import {premiere} from './data/schedule.js?v=bar'
 import {seats,hall} from './data/hall.js'
 import config from './data/cloud.js'
 import * as f from './assets/services.js'
-import {control,stopControl} from './control.js'
+import {control,stopControl} from './control.js?v=bar'
+import {shop,closeBar,watchPayment,ticketStatus,payment} from './bar.js'
 const $=q=>document.querySelector(q), main=$('main')
 const film='6 комнат в майнкрафте'
 const address='Геологоразведчиков, 44А, офис 150'
@@ -17,17 +18,14 @@ const label=n=>{
  return 'Ряд '+i.row+' · Место '+i.n+(i.vip?' VIP':'')
 }
 const mine=()=>f.doc(db,'tickets',auth.currentUser.uid)
-const vipPrice=premiere.price+premiere.vipExtra
-const priceFor=n=>seats.find(s=>s.n===+n)?.vip?vipPrice:premiere.price
-const money=value=>value.toLocaleString('ru-RU')+' ₽'
-const rates='Обычное '+money(premiere.price)+' · VIP '+money(vipPrice)
+const rates='Все места, включая VIP, бесплатные'
 const back='<a class="back" href="./#schedule">← К расписанию</a>'
 function home(){
  let d=new Date(show.date+'T12:00')
  main.innerHTML=`<h1 id="schedule">Расписание сеансов</h1>
  <div class="day"><b>${d.toLocaleDateString('ru',{weekday:'long'})}</b>${d.toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'})}</div>
  <section class="movie"><img class="poster" src="assets/poster.svg" alt="Постер фильма"><div><span class="tag">Премьера</span><h2>${film}</h2>
- <button class="show" aria-label="Выбрать сеанс ${show.time}"><b>${show.time}</b>от ${money(premiere.price)}<span>${hall}</span><span>→</span></button>
+ <button class="show" aria-label="Выбрать сеанс ${show.time}"><b>${show.time}</b>Бесплатно<span>${hall}</span><span>→</span></button>
  <small>${rates}</small><br>
  <small>${ready?'Свободно мест — '+(8-busy.size)+' из 8':'Один сеанс'}</small>${venue}</div></section>`
  $('.show').onclick=()=>location.hash='seats'
@@ -43,7 +41,7 @@ function map(){
  function update(){
    sessionStorage.mcSeat=selected
    document.querySelectorAll('.seat').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===selected))
-   $('.summary').innerHTML=selected?`<b>${label(selected)}<br>Итого ${money(priceFor(selected))}</b><a class="primary" href="#pay">К оплате →</a>`:busy.size===8?'Все билеты проданы':'Выберите одно место'
+   $('.summary').innerHTML=selected?`<b>${label(selected)}<br>Бесплатно</b><a class="primary" href="#pay">Оформить →</a>`:busy.size===8?'Все билеты проданы':'Выберите одно место'
  }
  document.querySelectorAll('.seat').forEach(b=>b.onclick=()=>{selected=selected===+b.dataset.n?0:+b.dataset.n;update()})
  update()
@@ -98,14 +96,15 @@ function ticket(t,duplicate=false){
  qr.make()
  const notice=duplicate?'<div role="status" class="ticket-limit"><h1>У вас уже есть билет</h1><p>На этот сеанс можно иметь только 1 билет. Вот ваш билет с QR-кодом.</p></div>':''
  main.innerHTML=back+notice+`<article class="panel"><b>Matthew Cinema</b><h2>${film}</h2><p>${info()}</p>
- ${venue}<b>${label(t.seat)} · ${money(t.price??250)}</b><div class="qr">${qr.createSvgTag(6,24)}</div>Заказ № ${t.code.slice(0,10).toUpperCase()}
- <p>${t.used?'Проход уже отмечен':'Покажите QR-код при входе'}</p></article><button class="primary">Распечатать билеты</button>`
+ ${venue}<b>${label(t.seat)}</b><div class="qr">${qr.createSvgTag(6,24)}</div>Заказ № ${t.code.slice(0,10).toUpperCase()}
+ <p>${t.used?'Проход уже отмечен':'Покажите QR-код при входе'}</p></article><button class="primary">Распечатать билеты</button><div class="bar-invite"><a class="primary" href="bar.html">${t.bar?"Мой предзаказ":"Перейти в кинобар"} →</a><p>Еда и напитки оплачиваются отдельно.</p></div>`
+ ticketStatus(t.bar)
  $('article+button').onclick=()=>window.print()
 }
 function pay(){
  if(!selected||busy.has(selected)||!seats.some(i=>i.n===selected))return location.replace('#seats')
- main.innerHTML=`<a class="back" href="#seats">← Изменить место</a><h1>Ваш заказ</h1><section class="panel"><h3>${film}</h3><p>${info()}</p>${venue}<div class="row">${label(selected)}<b>Итого ${money(priceFor(selected))}</b></div></section>
- <section class="panel"><h3>Способ оплаты</h3><p>Демонстрационная оплата без списания денег</p><div class="methods"><a href="vic.html"><img src="assets/vic.png" alt="Vic Банк"></a><button class="primary" id="aura">Aura Pay</button></div><output></output></section>`
+ main.innerHTML=`<a class="back" href="#seats">← Изменить место</a><h1>Ваш заказ</h1><section class="panel"><h3>${film}</h3><p>${info()}</p>${venue}<div class="row">${label(selected)}<b>Бесплатно</b></div></section>
+ <section class="panel"><h3>Бесплатный билет</h3><p>Оформление через Aura Pay без списания денег.</p><div class="methods"><button class="primary" id="aura">Оформить через Aura Pay</button></div><output></output></section>`
  $('#aura').onclick=async e=>{
    e.currentTarget.disabled=true
    const seat=String(selected),ref=f.doc(db,'sold',seat),owner=mine(),code=crypto.randomUUID().replaceAll('-','')
@@ -117,12 +116,12 @@ function pay(){
        if((await tx.get(ref)).exists())throw Error('Место уже куплено.')
        const now=(await tx.get(showRef)).data()||premiere
        if(original!==info()||now.date!==show.date||now.time!==show.time)throw Error('Сеанс перенесён.')
-       tx.set(owner,{seat,code,used:false,email:auth.currentUser.email,price:priceFor(seat)})
+       tx.set(owner,{seat,code,used:false,email:auth.currentUser.email,price:0})
        tx.set(ref,{taken:true})
      })
      sessionStorage.removeItem('mcSeat')
      if(existing)return ticket(existing,true)
-     main.innerHTML='<h1>Оплата прошла</h1>'
+     main.innerHTML='<h1>Билет оформлен</h1>'
      setTimeout(()=>location.replace('tickets.html'),1100)
    }catch(err){
      if(busy.has(selected)){
@@ -137,17 +136,19 @@ function pay(){
 }
 async function render(){
  const current=++page
- stopControl()
+ stopControl();closeBar();watchPayment(db,auth)
  const id=document.body.id,hash=location.hash
  $('#logout').hidden=!auth.currentUser
  if(id==='index'&&!['#pay','#seats'].includes(hash))return home()
  if(id==='index'&&hash==='#seats')return map()
+ if(id==='bar')return shop(db,auth,false)
  if(!auth.currentUser?.emailVerified)return login()
+ if(id==='vic')return payment(db,auth)
  main.textContent='Проверяем данные…'
  try{
    if(id==='admin'){
      await f.getDoc(f.doc(db,'private/admin'))
-     if(current===page)control(db,show,showRef,label)
+     if(current===page){if(hash==='#bar')shop(db,auth,true);else control(db,show,showRef,label)}
    }else{
      const t=(await f.getDoc(mine())).data()
      if(current!==page)return
@@ -159,7 +160,7 @@ async function render(){
 $('#logout').onclick=async()=>{await f.signOut(auth);location.href='./'}
 window.onhashchange=()=>{scrollTo(0,0);render()}
 window.onpageshow=e=>{if(e.persisted)location.reload()}
-window.onpagehide=stopControl
+window.onpagehide=()=>{stopControl();closeBar()}
 function refresh(){
  if(document.body.id==='index'&&location.hash!=='#pay')render()
 }
@@ -169,11 +170,12 @@ f.onSnapshot(showRef,s=>{
  if(!s.exists())return
  const changed=show.date!==s.data().date||show.time!==s.data().time
  Object.assign(show,s.data())
- if(changed&&!$('form')&&!$('#aura:disabled')&&!$('main h1:only-child'))render()
+ if(document.body.id!=='bar'&&changed&&!$('form')&&!$('#aura:disabled')&&!$('main h1:only-child'))render()
 })
 f.onSnapshot(f.collection(db,'sold'),snap=>{
  busy=new Set(snap.docs.map(d=>+d.id))
  ready=true
  refresh()
 })
+
 

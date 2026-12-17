@@ -1,3 +1,4 @@
+import {adminOrder,summary} from './bar.js'
 import * as f from './assets/services.js'
 let stream,timer,epoch=0
 let unsubscribe
@@ -15,7 +16,7 @@ export function stopCamera(){
 export function control(db,show,ref,label){
  const $=q=>document.querySelector(q)
  $('main').innerHTML=`<h1>Управление кинотеатром</h1>
- <form><h3>Перенести премьеру</h3><label>Дата<input type="date" required></label><label>Время<input type="time" required></label>
+ <a class="primary" href="#bar">Товары и фото кинобара →</a><form><h3>Перенести премьеру</h3><label>Дата<input type="date" required></label><label>Время<input type="time" required></label>
  <p>Изменения появятся и в уже купленных билетах.</p><button class="primary">Сохранить</button><output></output></form>
  <section class="panel"><h2>Проверка билетов</h2><p>После сканирования действительный билет будет погашен.</p>
  <video muted playsinline hidden></video><output role="status"></output><button class="primary" id="scan">Сканировать QR</button>
@@ -43,11 +44,13 @@ export function control(db,show,ref,label){
        <div class="actions">${t.used?'':'<button>Отметить проход</button>'}<button class="remove">Удалить билет</button></div>`
      item.querySelector('.buyer').textContent=t.email||'Почта не указана'
      item.querySelectorAll('button').forEach(b=>b.onclick=()=>change(record,b.classList.contains('remove'),b))
+     if(t.bar)item.append(adminOrder(record.ref,t,db))
      list.append(item)
    }
  }
  async function change(record,remove,button){
    const t=record.data()
+   if(remove&&t.bar&&t.bar.status!=='issued'){alert('Сначала завершите или отмените предзаказ кинобара.');return}
    const question=remove?'Удалить билет? Место снова поступит в продажу, а QR-код перестанет действовать. Отменить удаление нельзя.':'Отметить проход вручную? Повторный проход по QR-коду будет запрещён.'
    if(!confirm(`Билет ${number(t)} · ${label(t.seat)}\n${question}`))return
    button.disabled=true
@@ -102,7 +105,7 @@ export function control(db,show,ref,label){
        return true
      })
      out.className=ok?'good':''
-     out.textContent=(ok?'Проход разрешён':'Билет уже использован. Проход запрещён.')+'\n'+label(t.data().seat)
+     out.textContent=(ok?'Проход разрешён':'Билет уже использован. Проход запрещён.')+'\n'+label(t.data().seat)+(t.data().bar?'\nКинобар · '+summary(t.data().bar):'')
    }catch{out.textContent='Проверка не выполнена. Проверьте подключение.'}
    finally{file.disabled=button.disabled=false}
  }

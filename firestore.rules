@@ -18,22 +18,61 @@ service cloud.firestore {
       !exists(/databases/$(database)/documents/tickets/$(request.auth.uid)) &&
       getAfter(/databases/$(database)/documents/tickets/$(request.auth.uid)).data.seat == seat;
   }
+  match /products/{id} {
+    allow read: if true;
+    allow delete: if admin();
+    allow create,update: if admin() && product(request.resource.data);
+    function product(p) {
+      return p.keys().hasOnly(['price','active','photo','name']) && p.active is bool &&
+        p.name is string && p.name.size()>0 && p.name.size()<=70 &&
+        p.price is int && p.price>=1 && p.price<=100000 &&
+        p.photo is string && p.photo.size()<=700000;
+    }
+  }
   match /tickets/{uid} {
     allow get: if verified() && (request.auth.uid == uid || admin());
     allow list: if admin();
-    allow delete: if admin() &&
+    allow delete: if admin() && (resource.data.get('bar',null)==null || resource.data.bar.status=='issued') &&
       !existsAfter(/databases/$(database)/documents/sold/$(resource.data.seat));
     allow create: if verified() && uid == request.auth.uid && valid(request.resource.data);
     function valid(t) {
       return t.keys().hasOnly(['seat','code','used','email','price']) && t.used == false &&
         t.email == request.auth.token.email &&
-        t.price == (t.seat in ['3','4','5','6'] ? 1250 : 250) &&
+        t.price == 0 &&
         t.code.matches('[a-f0-9]{32}') && t.seat.matches('[1-8]') &&
         !exists(/databases/$(database)/documents/sold/$(t.seat)) &&
         getAfter(/databases/$(database)/documents/sold/$(t.seat)).data.taken == true;
     }
     allow update: if admin() && resource.data.used == false && request.resource.data.used == true
       && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used']);
+    function line(i) {
+      let p=get(/databases/$(database)/documents/products/$(i.id)).data;
+      return i.keys().hasOnly(['id','name','qty','price']) && p.active &&
+        i.qty is int && i.qty>=1 && i.qty<=20 && i.name==p.name && i.price==p.price;
+    }
+    function order(b) {
+      let a=b.items;
+      return b.keys().hasOnly(['items','status','id']) && b.status=='pending' &&
+        b.id.matches('[a-f0-9-]{36}') && a is list && a.size()>=1 && a.size()<=8 &&
+        line(a[0]) && (a.size()<2 || line(a[1])) && (a.size()<3 || line(a[2])) &&
+        (a.size()<4 || line(a[3])) && (a.size()<5 || line(a[4])) &&
+        (a.size()<6 || line(a[5])) && (a.size()<7 || line(a[6])) && (a.size()<8 || line(a[7]));
+    }
+    function transition(old,b) {
+      let owner=request.auth.uid==uid;
+      return (old==null && owner && !resource.data.used && b!=null && order(b)) ||
+        (old!=null && (
+          (old.status=='pending' && b==null && (owner || admin())) ||
+          (b!=null && b.diff(old).affectedKeys().hasOnly(['status']) && (
+            (owner && old.status=='pending' && b.status=='review') ||
+            (admin() && ((old.status in ['pending','review'] && b.status=='paid') ||
+              (old.status=='review' && b.status=='pending') ||
+              (old.status=='paid' && b.status=='issued')))
+          ))
+        ));
+    }
+    allow update: if verified() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bar'])
+      && transition(resource.data.get('bar',null),request.resource.data.bar);
   }
  }
 }

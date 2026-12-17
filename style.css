@@ -114,3 +114,27 @@ main.wrap{padding-top:26px}
 .ticket-limit p{margin:0}
 @media print{.ticket-limit{display:none}}
 @media(max-width:480px){.filters,.actions{font-size:13px;gap:7px}.orders .row{gap:4px}}
+#products{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:18px}
+.product,.bar-box{border-radius:16px;background:#1f2024;padding:18px;overflow-wrap:anywhere;border:1px solid var(--line)}
+.product img,#thumb{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin-bottom:12px}
+.product h3{margin:0 0 6px}
+.product .actions,.available{align-items:center}
+.available{display:flex;gap:12px;margin:16px 0}
+.available input{width:20px;height:20px;margin:0;accent-color:#e33838}
+.bar-invite{margin:20px 0}
+.bar-invite p{margin-top:12px}
+.bar-box{max-width:620px;margin:16px 0 24px;background:#131417}
+.receipt{white-space:pre-line;line-height:1.75;margin:10px 0 16px}
+.bank-link{padding:10px 14px;border-radius:8px;color:#151515;background:#ffdd2d}
+.bank-link:hover{color:black;background:#ffe97a}
+#basket{scroll-margin:20px}
+@media(max-width:520px){header nav.wrap{height:auto;min-height:84px;gap:6px;flex-wrap:wrap;padding:10px 0;justify-content:space-between}.snacks,.mine{font-size:12px}.mine svg{display:none}.brand{margin-right:0;font-size:13px}.brand svg{width:27px}}
+@media print{.bar-invite{display:none}}
+.vic-checkout{background:#0e0f10;border-radius:20px;padding:24px}
+.vic-checkout img{display:block;width:160px;max-width:100%;margin-bottom:20px}
+.vic-checkout a.bank-link{background:#beff55;color:#0e0f10}
+.paid-note{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:5;width:min(92%,560px);background:#ceff94;color:#131512;border-radius:16px;box-shadow:0 6px 40px #0007;padding:15px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.paid-note a:hover,.paid-note button:hover{color:#315500}
+.paid-note button{font-size:26px;padding:0 8px}
+#payment{max-width:580px;margin:auto}
+@media print{.paid-note{display:none}}
