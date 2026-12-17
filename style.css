@@ -100,3 +100,13 @@ main.wrap{padding-top:26px}
 .venue{display:flex;align-items:center;gap:8px;font-size:15px;margin:18px 0 22px;max-width:330px}
 .venue svg{flex:none;color:#fc5454}
 @media(max-width:580px){.venue{font-size:13px;gap:5px;align-items:flex-start;overflow-wrap:anywhere}}
+.filters,.actions{display:flex;flex-wrap:wrap;gap:10px;font-size:14px}
+.filters button,.actions button{padding:10px 12px;border-radius:9px;background:#303136}
+.filters [aria-pressed=true]{background:white;color:#171719}
+.orders article{border-top:1px solid var(--line);padding:18px 0}
+.orders article:last-child{padding-bottom:0}
+.orders article span{font-size:14px}
+.actions{margin-top:14px}
+.actions .remove{color:#ffa5a5;background:#49252a}
+.actions .remove:hover{background:#65282c;color:white}
+@media(max-width:480px){.filters,.actions{font-size:13px;gap:7px}.orders .row{gap:4px}}

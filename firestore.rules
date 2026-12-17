@@ -12,6 +12,7 @@ service cloud.firestore {
   }
   match /sold/{seat} {
     allow read: if true;
+    allow delete: if admin();
     allow create: if verified() && seat.matches('[1-8]') &&
       request.resource.data == {'taken':true} &&
       !exists(/databases/$(database)/documents/tickets/$(request.auth.uid)) &&
@@ -20,6 +21,8 @@ service cloud.firestore {
   match /tickets/{uid} {
     allow get: if verified() && (request.auth.uid == uid || admin());
     allow list: if admin();
+    allow delete: if admin() &&
+      !existsAfter(/databases/$(database)/documents/sold/$(resource.data.seat));
     allow create: if verified() && uid == request.auth.uid && valid(request.resource.data);
     function valid(t) {
       return t.keys().hasOnly(['seat','code','used']) && t.used == false &&

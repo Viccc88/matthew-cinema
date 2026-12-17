@@ -1,5 +1,11 @@
 import * as f from './assets/services.js'
 let stream,timer,epoch=0
+let unsubscribe
+export function stopControl(){
+ unsubscribe?.()
+ unsubscribe=null
+ stopCamera()
+}
 export function stopCamera(){
  epoch++
  clearTimeout(timer)
@@ -13,7 +19,58 @@ export function control(db,show,ref,label){
  <p>Изменения появятся и в уже купленных билетах.</p><button class="primary">Сохранить</button><output></output></form>
  <section class="panel"><h2>Проверка билетов</h2><p>После сканирования действительный билет будет погашен.</p>
  <video muted playsinline hidden></video><output role="status"></output><button class="primary" id="scan">Сканировать QR</button>
- <p></p><label>Или загрузите фотографию QR-кода<input type="file" accept="image/*"></label></section>`
+ <p></p><label>Или загрузите фотографию QR-кода<input type="file" accept="image/*"></label></section>
+ <section class="panel orders"><h2>Оформленные билеты</h2>
+ <div class="filters" aria-label="Статус билета"></div>
+ <output id="result" aria-live="polite"></output>
+ <div id="list">Загрузка билетов…</div></section>`
+ let records=[],filter=0
+ const result=$('#result')
+ const number=t=>'№ '+t.code.slice(0,10).toUpperCase()
+ function draw(){
+   const groups=[records,records.filter(d=>!d.data().used),records.filter(d=>d.data().used)]
+   $('.filters').innerHTML=['Все','Активные','Использованные'].map((name,i)=>
+     `<button aria-pressed="${filter===i}">${name} · ${groups[i].length}</button>`).join('')
+   document.querySelectorAll('.filters button').forEach((b,i)=>b.onclick=()=>{filter=i;draw()})
+   const list=$('#list')
+   list.replaceChildren()
+   if(!groups[filter].length)list.textContent=['Билетов пока нет.','Нет активных билетов.','Нет использованных билетов.'][filter]
+   for(const record of groups[filter]){
+     const t=record.data(),item=document.createElement('article')
+     item.innerHTML=`<div class="row"><b>${label(t.seat)}</b><span class="${t.used?'':'good'}">${t.used?'Использован':'Активен'}</span></div>
+       <small>Заказ ${number(t)}</small>
+       <div class="actions">${t.used?'':'<button>Отметить проход</button>'}<button class="remove">Удалить билет</button></div>`
+     item.querySelectorAll('button').forEach(b=>b.onclick=()=>change(record,b.classList.contains('remove'),b))
+     list.append(item)
+   }
+ }
+ async function change(record,remove,button){
+   const t=record.data()
+   const question=remove?'Удалить билет? Место снова поступит в продажу, а QR-код перестанет действовать. Отменить удаление нельзя.':'Отметить проход вручную? Повторный проход по QR-коду будет запрещён.'
+   if(!confirm(`Билет ${number(t)} · ${label(t.seat)}\n${question}`))return
+   button.disabled=true
+   result.className=''
+   result.textContent='Сохраняем…'
+   try{
+     await f.runTransaction(db,async tx=>{
+       const current=(await tx.get(record.ref)).data()
+       if(!current||current.code!==t.code||current.used!==t.used||current.seat!==t.seat)throw Error('changed')
+       if(remove){
+         tx.delete(record.ref)
+         tx.delete(f.doc(db,'sold',t.seat))
+       }else tx.update(record.ref,{used:true})
+     })
+     result.className='good'
+     result.textContent=remove?`Билет ${number(t)} удалён. Место ${t.seat} свободно.`:`Проход по билету ${number(t)} отмечен.`
+     out.textContent=''
+   }catch(e){
+     result.textContent=e.message==='changed'?'Билет изменён или уже удалён. Проверьте список.':'Изменения не сохранены. Проверьте подключение и права доступа.'
+   }finally{button.disabled=false}
+ }
+ unsubscribe=f.onSnapshot(f.collection(db,'tickets'),snap=>{
+   records=snap.docs.sort((a,b)=>a.data().seat-b.data().seat)
+   draw()
+ },()=>{$('#list').textContent='Не удалось загрузить билеты. Обновите страницу.'})
  $('[type=date]').value=show.date
  $('[type=time]').value=show.time
  $('form').onsubmit=async e=>{
@@ -37,6 +94,7 @@ export function control(db,show,ref,label){
      if(!t){out.textContent='Билет не найден. Проход запрещён.';return}
      const ok=await f.runTransaction(db,async tx=>{
        const item=(await tx.get(t.ref)).data()
+       if(!item||item.code!==data.slice(4))throw Error('changed')
        if(item.used)return false
        tx.update(t.ref,{used:true})
        return true

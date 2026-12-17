@@ -2,7 +2,7 @@ import {premiere} from './data/schedule.js'
 import {seats,hall} from './data/hall.js'
 import config from './data/cloud.js'
 import * as f from './assets/services.js'
-import {control,stopCamera} from './control.js'
+import {control,stopControl} from './control.js'
 const $=q=>document.querySelector(q), main=$('main')
 const film='6 комнат в майнкрафте'
 const address='Геологоразведчиков, 44А, офис 150'
@@ -129,7 +129,7 @@ function pay(){
 }
 async function render(){
  const current=++page
- stopCamera()
+ stopControl()
  const id=document.body.id,hash=location.hash
  $('#logout').hidden=!auth.currentUser
  if(id==='index'&&!['#pay','#seats'].includes(hash))return home()
@@ -151,7 +151,7 @@ async function render(){
 $('#logout').onclick=async()=>{await f.signOut(auth);location.href='./'}
 window.onhashchange=()=>{scrollTo(0,0);render()}
 window.onpageshow=e=>{if(e.persisted)location.reload()}
-window.onpagehide=stopCamera
+window.onpagehide=stopControl
 function refresh(){
  if(document.body.id==='index'&&location.hash!=='#pay')render()
 }
