@@ -97,3 +97,6 @@ main.wrap{padding-top:26px}
 @media print{header,footer,button,canvas,.back{display:none!important}body,.panel,.panel *{background:white;color:black}.panel{break-inside:avoid}}
 .movie h2{max-width:320px;text-wrap:balance;text-shadow:0 2px 8px #1119}
 @media(max-width:580px){.movie h2{max-width:190px}}
+.venue{display:flex;align-items:center;gap:8px;font-size:15px;margin:18px 0 22px;max-width:330px}
+.venue svg{flex:none;color:#fc5454}
+@media(max-width:580px){.venue{font-size:13px;gap:5px;align-items:flex-start;overflow-wrap:anywhere}}

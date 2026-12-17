@@ -5,6 +5,8 @@ import * as f from './assets/services.js'
 import {control,stopCamera} from './control.js'
 const $=q=>document.querySelector(q), main=$('main')
 const film='6 комнат в майнкрафте'
+const address='Геологоразведчиков, 44А, офис 150'
+const venue=`<div class="venue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>${address}</div>`
 const app=f.initializeApp(config),auth=f.getAuth(app),db=f.getFirestore(app)
 auth.languageCode='ru'
 const showRef=f.doc(db,'public/show')
@@ -22,13 +24,13 @@ function home(){
  <div class="day"><b>${d.toLocaleDateString('ru',{weekday:'long'})}</b>${d.toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'})}</div>
  <section class="movie"><img class="poster" src="assets/poster.svg" alt="Постер фильма"><div><span class="tag">Премьера</span><h2>${film}</h2>
  <button class="show" aria-label="Выбрать сеанс ${show.time}"><b>${show.time}</b>${show.price} ₽<span>${hall}</span><span>→</span></button>
- <small>${ready?'Свободно мест — '+(8-busy.size)+' из 8':'Один сеанс'}</small></div></section>`
+ <small>${ready?'Свободно мест — '+(8-busy.size)+' из 8':'Один сеанс'}</small>${venue}</div></section>`
  $('.show').onclick=()=>location.hash='seats'
 }
 function map(){
  if(busy.has(selected))selected=0
  main.innerHTML=back+`<h1>Выбор места</h1><h3>${film}</h3><p>${info()} · ${show.price} ₽</p>
- <div class="grid"><div><div class="panel"><div class="map"><div class="screen">ЭКРАН</div><div class="exit">← Выход</div><div class="vip"><span>VIP</span></div>
+ ${venue}<div class="grid"><div><div class="panel"><div class="map"><div class="screen">ЭКРАН</div><div class="exit">← Выход</div><div class="vip"><span>VIP</span></div>
  ${seats.map(i=>`<button class="seat" aria-label="${label(i.n)}" data-n="${i.n}" style="left:${i.x}%;top:${i.y}%" ${busy.has(i.n)?'disabled':''}>${i.n}</button>`).join('')}</div>
  <div class="legend"><span>Свободно</span><span>Занято</span><span>Выбрано</span></div></div>
  <div class="row summary" aria-live="polite"></div><p>Один билет на подтверждённый адрес почты.</p></div>
@@ -90,13 +92,13 @@ function ticket(t){
  qr.addData('MC1-'+t.code)
  qr.make()
  main.innerHTML=back+`<article class="panel"><b>Matthew Cinema</b><h2>${film}</h2><p>${info()}</p>
- <b>${label(t.seat)}</b><div class="qr">${qr.createSvgTag(6,24)}</div>Заказ № ${t.code.slice(0,10).toUpperCase()}
+ ${venue}<b>${label(t.seat)}</b><div class="qr">${qr.createSvgTag(6,24)}</div>Заказ № ${t.code.slice(0,10).toUpperCase()}
  <p>${t.used?'Проход уже отмечен':'Покажите QR-код при входе'}</p></article><button class="primary">Распечатать билеты</button>`
  $('article+button').onclick=()=>window.print()
 }
 function pay(){
  if(!selected||busy.has(selected)||!seats.some(i=>i.n===selected))return location.replace('#seats')
- main.innerHTML=`<a class="back" href="#seats">← Изменить место</a><h1>Ваш заказ</h1><section class="panel"><h3>${film}</h3><p>${info()}</p><div class="row">${label(selected)}<b>Итого ${show.price} ₽</b></div></section>
+ main.innerHTML=`<a class="back" href="#seats">← Изменить место</a><h1>Ваш заказ</h1><section class="panel"><h3>${film}</h3><p>${info()}</p>${venue}<div class="row">${label(selected)}<b>Итого ${show.price} ₽</b></div></section>
  <section class="panel"><h3>Способ оплаты</h3><p>Демонстрационная оплата без списания денег</p><div class="methods"><a href="vic.html"><img src="assets/vic.png" alt="Vic Банк"></a><button class="primary" id="aura">Aura Pay</button></div><output></output></section>`
  $('#aura').onclick=async e=>{
    e.currentTarget.disabled=true
