@@ -1,4 +1,4 @@
-import {enter,restricted,invitations} from './invite.js'
+import {enter,restricted,invitations} from './invite.js?v=2'
 import {setPaymentLink} from './bar.js?v=invite'
 import {schedule,closeSchedule} from './schedule.js?v=invite'
 import {displayBanner,bannerAdmin,closeBanners} from './banners.js?v=invite'

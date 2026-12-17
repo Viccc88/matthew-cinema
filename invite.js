@@ -3,6 +3,12 @@ const key='mc-invitation:'+new URL('.',location.href).pathname
 const pattern=/^[a-f0-9-]{36}$/
 const token=location.hash.startsWith('#invite=')?location.hash.slice(8):''
 if(token)history.replaceState(null,'',location.pathname+location.search)
+window.addEventListener('hashchange',e=>{
+ if(location.hash.startsWith('#invite=')){
+   e.stopImmediatePropagation()
+   location.reload()
+ }
+})
 const invite=db=>f.doc(db,'private/invite')
 const venue=db=>f.doc(db,'private/venue')
 
@@ -52,6 +58,7 @@ export async function enter(db,auth){
      resolve(snap.data())
    },e=>{
      if(e.code!=='permission-denied')return reject(e)
+     if(auth.currentUser?.uid!==uid)return
      localStorage.removeItem(key)
      localStorage.removeItem(key+'-uid')
      if(opened)location.reload()
