@@ -18,9 +18,11 @@ export function control(db,show,ref,label){
  $('main').innerHTML=`<h1>Управление кинотеатром</h1>
  <a class="primary" href="#bar">Товары и фото кинобара →</a><form><h3>Перенести премьеру</h3><label>Дата<input type="date" required></label><label>Время<input type="time" required></label>
  <p>Изменения появятся и в уже купленных билетах.</p><button class="primary">Сохранить</button><output></output></form>
- <section class="panel"><h2>Проверка билетов</h2><p>После сканирования действительный билет будет погашен.</p>
- <video muted playsinline hidden></video><output role="status"></output><button class="primary" id="scan">Сканировать QR</button>
- <p></p><label>Или загрузите фотографию QR-кода<input type="file" accept="image/*"></label></section>
+ <section class="panel"><h2>Проверка билетов</h2>
+ <div class="stations"><button data-mode="bar" aria-pressed="false">Касса кинобара</button><button data-mode="hall" aria-pressed="false">Вход в зал</button></div>
+ <p id="hint">Выберите, где сканируете билет.</p>
+ <video muted playsinline hidden></video><output role="status"></output><button class="primary" id="scan" disabled>Сканировать QR</button>
+ <p></p><label>Или загрузите фотографию QR-кода<input type="file" accept="image/*" disabled></label></section>
  <section class="panel orders"><h2>Оформленные билеты</h2>
  <div class="filters" aria-label="Статус билета"></div>
  <output id="result" aria-live="polite"></output>
@@ -86,28 +88,48 @@ export function control(db,show,ref,label){
    }catch{$('form output').textContent='Не удалось сохранить дату.'}
  }
  let video=$('video'),out=$('[role=status]'),button=$('#scan'),file=$('[type=file]')
- function stop(){stopCamera();video.hidden=true;button.textContent='Сканировать QR'}
+ const stations=[...document.querySelectorAll('.stations button')]
+ let mode
+ function stop(){stopCamera();video.hidden=true;button.textContent=mode==='bar'?'Сканировать для выдачи':'Сканировать для входа'}
+ function lock(value){file.disabled=button.disabled=value;stations.forEach(b=>b.disabled=value)}
+ stations.forEach(b=>b.onclick=()=>{
+   mode=b.dataset.mode
+   stop()
+   stations.forEach(s=>s.setAttribute('aria-pressed',s===b))
+   out.textContent=''
+   $('#hint').textContent=mode==='bar'?'Сканирование покажет товары и отметит оплаченный заказ как выданный. Вход останется доступным.':'Сканирование отметит проход в зал. Статус выдачи в кинобаре не изменится.'
+   lock(false)
+ })
  async function validate(data){
    stop()
    out.className=''
-   if(!/^MC1-[a-f0-9]{32}$/.test(data)){out.textContent='Чужой QR-код. Проход запрещён.';return}
-   file.disabled=button.disabled=true
+   if(!/^MC1-[a-f0-9]{32}$/.test(data)){out.textContent='Чужой QR-код.';lock(false);return}
+   lock(true)
    out.textContent='Проверяем билет…'
    try{
      const list=await f.getDocs(f.collection(db,'tickets'))
      const t=list.docs.find(d=>d.data().code===data.slice(4))
-     if(!t){out.textContent='Билет не найден. Проход запрещён.';return}
-     const ok=await f.runTransaction(db,async tx=>{
+     if(!t){out.textContent='Билет не найден.';return}
+     const result=await f.runTransaction(db,async tx=>{
        const item=(await tx.get(t.ref)).data()
        if(!item||item.code!==data.slice(4))throw Error('changed')
-       if(item.used)return false
+       if(mode==='bar'){
+         if(!item.bar)return {item,message:'Нет предзаказа кинобара.'}
+         if(item.bar.status==='issued')return {item,message:'Заказ уже выдан. Повторная выдача запрещена.'}
+         if(item.bar.status!=='paid')return {item,message:'Оплата не подтверждена. Не выдавайте заказ.'}
+         const bar={...item.bar,status:'issued'}
+         tx.update(t.ref,{bar})
+         return {item:{...item,bar},ok:true,message:'Выдача отмечена. Передайте товары гостю.'}
+       }
+       if(item.used)return {item,message:'Билет уже использован. Проход запрещён.'}
        tx.update(t.ref,{used:true})
-       return true
+       return {item,ok:true,message:'Проход разрешён'}
      })
+     const {item,message,ok}=result
      out.className=ok?'good':''
-     out.textContent=(ok?'Проход разрешён':'Билет уже использован. Проход запрещён.')+'\n'+label(t.data().seat)+(t.data().bar?'\nКинобар · '+summary(t.data().bar):'')
+     out.textContent=message+'\n'+number(item)+' · '+label(item.seat)+(item.bar?'\nКинобар · '+summary(item.bar):'')
    }catch{out.textContent='Проверка не выполнена. Проверьте подключение.'}
-   finally{file.disabled=button.disabled=false}
+   finally{lock(false)}
  }
  function decode(image,w,h){
    if(!w||!h)return
@@ -140,6 +162,8 @@ export function control(db,show,ref,label){
  file.onchange=async()=>{
    if(!file.files.length)return
    stop()
+   lock(true)
+   out.textContent=''
    out.className=''
    try{
      const img=await createImageBitmap(file.files[0])
@@ -149,5 +173,6 @@ export function control(db,show,ref,label){
      else out.textContent='Не удалось прочитать QR-код.'
    }catch{out.textContent='Не удалось открыть файл.'}
    file.value=''
+   lock(false)
  }
 }

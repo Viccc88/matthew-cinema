@@ -2,7 +2,7 @@ import {premiere} from './data/schedule.js?v=bar'
 import {seats,hall} from './data/hall.js'
 import config from './data/cloud.js'
 import * as f from './assets/services.js'
-import {control,stopControl} from './control.js?v=bar'
+import {control,stopControl} from './control.js?v=scan2'
 import {shop,closeBar,watchPayment,ticketStatus,payment} from './bar.js'
 const $=q=>document.querySelector(q), main=$('main')
 const film='6 комнат в майнкрафте'
@@ -95,16 +95,17 @@ function ticket(t,duplicate=false){
  qr.addData('MC1-'+t.code)
  qr.make()
  const notice=duplicate?'<div role="status" class="ticket-limit"><h1>У вас уже есть билет</h1><p>На этот сеанс можно иметь только 1 билет. Вот ваш билет с QR-кодом.</p></div>':''
- main.innerHTML=back+notice+`<article class="panel"><b>Matthew Cinema</b><h2>${film}</h2><p>${info()}</p>
+ const invite=location.hash==='#booked'&&!t.bar&&!t.used?'<section class="panel welcome"><h1>Билет оформлен!</h1><h3>Попкорн и напитки к сеансу?</h3><p>Оформите предзаказ в кинобаре. Еда и напитки оплачиваются отдельно.</p><div class="row"><a class="primary" href="bar.html">Перейти в кинобар →</a><a href="tickets.html">Только билет</a></div></section>':''
+ main.innerHTML=invite+back+notice+`<article class="panel"><b>Matthew Cinema</b><h2>${film}</h2><p>${info()}</p>
  ${venue}<b>${label(t.seat)}</b><div class="qr">${qr.createSvgTag(6,24)}</div>Заказ № ${t.code.slice(0,10).toUpperCase()}
- <p>${t.used?'Проход уже отмечен':'Покажите QR-код при входе'}</p></article><button class="primary">Распечатать билеты</button><div class="bar-invite"><a class="primary" href="bar.html">${t.bar?"Мой предзаказ":"Перейти в кинобар"} →</a><p>Еда и напитки оплачиваются отдельно.</p></div>`
+ <p>${t.used?'Проход уже отмечен':'Покажите QR-код при входе в зал.'} При получении заказа покажите этот же код на кассе кинобара.</p></article><button class="primary">Распечатать билеты</button><div class="bar-invite" ${invite?'hidden':''}><a class="primary" href="bar.html">${t.bar?"Мой предзаказ":"Перейти в кинобар"} →</a><p>Еда и напитки оплачиваются отдельно.</p></div>`
  ticketStatus(t.bar)
  $('article+button').onclick=()=>window.print()
 }
 function pay(){
  if(!selected||busy.has(selected)||!seats.some(i=>i.n===selected))return location.replace('#seats')
  main.innerHTML=`<a class="back" href="#seats">← Изменить место</a><h1>Ваш заказ</h1><section class="panel"><h3>${film}</h3><p>${info()}</p>${venue}<div class="row">${label(selected)}<b>Бесплатно</b></div></section>
- <section class="panel"><h3>Бесплатный билет</h3><p>Оформление через Aura Pay без списания денег.</p><div class="methods"><button class="primary" id="aura">Оформить через Aura Pay</button></div><output></output></section>`
+ <section class="panel"><h3>Способ оплаты</h3><p>Демонстрационная оплата без списания денег</p><div class="methods"><a href="vic.html?ticket"><img src="assets/vic.png" alt="Vic Банк"></a><button class="primary" id="aura">Aura Pay</button></div><output></output></section>`
  $('#aura').onclick=async e=>{
    e.currentTarget.disabled=true
    const seat=String(selected),ref=f.doc(db,'sold',seat),owner=mine(),code=crypto.randomUUID().replaceAll('-','')
@@ -121,8 +122,7 @@ function pay(){
      })
      sessionStorage.removeItem('mcSeat')
      if(existing)return ticket(existing,true)
-     main.innerHTML='<h1>Билет оформлен</h1>'
-     setTimeout(()=>location.replace('tickets.html'),1100)
+     location.replace('tickets.html#booked')
    }catch(err){
      if(busy.has(selected)){
        location.replace('#seats')
@@ -142,6 +142,10 @@ async function render(){
  if(id==='index'&&!['#pay','#seats'].includes(hash))return home()
  if(id==='index'&&hash==='#seats')return map()
  if(id==='bar')return shop(db,auth,false)
+ if(id==='vic'&&new URLSearchParams(location.search).has('ticket')){
+   main.innerHTML='<section class="panel bank"><img src="assets/vic.png" alt="Vic Банк"><p>лица признанные иностранными агентами не могут пользоваться услугами Vic Банка.</p><a class="primary" href="./#pay">Вернуться к оплате</a></section>'
+   return
+ }
  if(!auth.currentUser?.emailVerified)return login()
  if(id==='vic')return payment(db,auth)
  main.textContent='Проверяем данные…'

@@ -138,3 +138,12 @@ main.wrap{padding-top:26px}
 .paid-note button{font-size:26px;padding:0 8px}
 #payment{max-width:580px;margin:auto}
 @media print{.paid-note{display:none}}
+.stations{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.stations button{background:#323338;border-radius:10px;padding:12px 16px}
+.stations [aria-pressed=true]{background:var(--red);color:white}
+.stations button:hover:enabled{color:white;outline:1px solid white}
+#hint{font-size:14px}
+#admin output[role=status]:not(:empty){padding:16px;border:1px solid currentColor;border-radius:12px;line-height:1.75}
+.welcome{margin-top:0}
+.welcome h1{color:#bbf6a0}
+@media print{.welcome{display:none}}
