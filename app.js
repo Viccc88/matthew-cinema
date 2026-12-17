@@ -22,10 +22,10 @@ const mine=()=>f.doc(db,'tickets',auth.currentUser.uid)
 const rates='Все места, включая VIP, бесплатные'
 const back='<a class="back" href="./#schedule">← К расписанию</a>'
 const posters={
- birthday:['День рождения под ключ','Торт появится после титров. Если доживёт до премьеры.'],
- ricco:['Mr. Ricco','С попкорном пробовали? Мы тоже не рискнули.'],
- candidate:['Выборы 2024','Обещает второй подлокотник каждому зрителю.'],
- service:['Служба по контракту','В контракте мелким шрифтом — собрать весь попкорн после сеанса.']
+ birthday:'День рождения под ключ',
+ ricco:'Mr. Ricco',
+ candidate:'Выборы 2024',
+ service:'Служба по контракту'
 }
 let lastScreen,creative,dismissed
 function promo(screen,parent=main){
@@ -41,15 +41,17 @@ function promo(screen,parent=main){
    sessionStorage.mcPromoCycle=[...fresh,creative].join(',')
  }
  if(dismissed)return
- const [title,joke]=posters[creative]
+ const title=posters[creative]
  const block=document.createElement('section')
- block.className='promos'
- block.innerHTML=`<img loading="lazy" decoding="async" src="assets/promos/${creative}.jpeg" alt="${title}">
-   <div><small>Шуточная реклама</small><b>${title}</b><p>${joke}</p></div>
-   <button aria-label="Скрыть рекламу">×</button>`
+ block.className='promos promo-'+screen
+ block.innerHTML=`<div><small>Реклама</small><button aria-label="Скрыть рекламу">×</button></div>
+   <img decoding="async" src="assets/promos/${creative}.jpeg" alt="${title}">`
  zoomable(block.querySelector('img'))
  block.querySelector('button').onclick=()=>{dismissed=true;block.remove()}
- parent.append(block)
+ if(screen==='home')$('.movie').append(block)
+ else if(screen==='seats')parent.prepend(block)
+ else if(screen==='bar')$('#products').before(block)
+ else parent.append(block)
 }
 function home(){
  let d=new Date(show.date+'T12:00')

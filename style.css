@@ -113,11 +113,29 @@ main.wrap{padding-top:26px}
 .ticket-limit h1{font-size:24px;margin-bottom:8px}
 .ticket-limit p{margin:0}
 @media print{.ticket-limit{display:none}}
-.promos{position:relative;display:flex;align-items:center;gap:16px;max-width:530px;margin-top:30px;padding:12px 32px 12px 12px;background:#1a1b1eef;border:1px solid var(--line);border-radius:16px;color:#f5f5f6}
-.promos small{display:block;font-size:11px;letter-spacing:.6px;margin-bottom:6px;color:#abaeb7}
-.promos p{font-size:14px;line-height:1.4;margin:4px 0 0}
-.promos button{position:absolute;top:0;right:0;width:36px;height:36px;color:#aaa;font-size:20px}
-.promos img{display:block;flex:none;width:clamp(78px,22vw,108px);aspect-ratio:3/4;object-fit:contain;cursor:zoom-in;border-radius:8px;margin:0}
+.promos{flex:none;width:clamp(190px,19vw,268px);margin:0 auto 22px;background:#17181bf5;border:1px solid #ffffff24;border-radius:14px;box-shadow:0 10px 24px #0003}
+.promos div{display:flex;align-items:center;justify-content:space-between;padding-left:13px}
+.promos small{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#b9bbc2}
+.promos button{width:38px;height:34px;color:#ccc;font-size:20px}
+.promos img{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;cursor:zoom-in;border-radius:0 0 13px 13px;margin:0}
+.promo-home{margin:0 0 0 auto;align-self:center}
+.promo-seats{margin-left:0}
+.promo-seats+a img{max-width:225px}
+@media(min-width:1000px){
+ main:has(>.promo-bar,>.promo-tickets){position:relative;padding-right:calc(clamp(190px,19vw,268px) + 32px)}
+ .promo-bar,.promo-tickets{position:absolute;right:0;top:54px}
+}
+@media(max-width:999px){
+ .movie:has(.promos){display:grid;grid-template-columns:auto minmax(0,1fr)}
+ .promo-home{grid-column:1/-1;margin:4px auto 0}
+ .promo-bar,.promo-tickets,.promo-home{width:clamp(170px,54vw,226px)}
+ .promo-tickets{margin-top:20px}
+}
+@media(max-width:820px){
+ aside:has(.promo-seats){display:flex;align-items:flex-start;gap:14px}
+ .promo-seats{width:52%;margin:0}
+ .promo-seats+a img{max-width:100%}
+}
 .promos img:is(:hover,:focus-visible){outline:2px solid #fff;outline-offset:2px}
 @media print{.promos{display:none}}
 @media(max-width:480px){.filters,.actions{font-size:13px;gap:7px}.orders .row{gap:4px}}
