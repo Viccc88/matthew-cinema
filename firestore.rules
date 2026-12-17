@@ -25,7 +25,9 @@ service cloud.firestore {
       !existsAfter(/databases/$(database)/documents/sold/$(resource.data.seat));
     allow create: if verified() && uid == request.auth.uid && valid(request.resource.data);
     function valid(t) {
-      return t.keys().hasOnly(['seat','code','used']) && t.used == false &&
+      return t.keys().hasOnly(['seat','code','used','email','price']) && t.used == false &&
+        t.email == request.auth.token.email &&
+        t.price == (t.seat in ['3','4','5','6'] ? 1250 : 250) &&
         t.code.matches('[a-f0-9]{32}') && t.seat.matches('[1-8]') &&
         !exists(/databases/$(database)/documents/sold/$(t.seat)) &&
         getAfter(/databases/$(database)/documents/sold/$(t.seat)).data.taken == true;

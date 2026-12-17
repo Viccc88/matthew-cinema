@@ -38,8 +38,10 @@ export function control(db,show,ref,label){
    for(const record of groups[filter]){
      const t=record.data(),item=document.createElement('article')
      item.innerHTML=`<div class="row"><b>${label(t.seat)}</b><span class="${t.used?'':'good'}">${t.used?'Использован':'Активен'}</span></div>
-       <small>Заказ ${number(t)}</small>
+       <small>Заказ ${number(t)} · ${(t.price??250).toLocaleString('ru-RU')} ₽</small>
+       <div class="buyer" style="overflow-wrap:anywhere"></div>
        <div class="actions">${t.used?'':'<button>Отметить проход</button>'}<button class="remove">Удалить билет</button></div>`
+     item.querySelector('.buyer').textContent=t.email||'Почта не указана'
      item.querySelectorAll('button').forEach(b=>b.onclick=()=>change(record,b.classList.contains('remove'),b))
      list.append(item)
    }
