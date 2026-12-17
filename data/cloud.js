@@ -1,0 +1,1 @@
+export default {"apiKey":"AIzaSyCDNkcWIqjvuyms-JiXOTA1j9BBbdfzT0g","projectId":"matthew-cinema-viccc88","appId":"1:51068616026:web:fcadc12d0ee89367868763","authDomain":"matthew-cinema-viccc88.firebaseapp.com"}
