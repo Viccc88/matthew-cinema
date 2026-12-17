@@ -1,10 +1,11 @@
+import {displayBanner,bannerAdmin,closeBanners} from './banners.js'
 import {premiere} from './data/schedule.js?v=bar'
 import {filmPage,filmAdmin,closeFilm} from './film.js'
 import {seats,hall} from './data/hall.js'
 import config from './data/cloud.js'
 import * as f from './assets/services.js'
-import {control,stopControl} from './control.js?v=gallery'
-import {shop,closeBar,watchPayment,ticketStatus,payment,zoomable} from './bar.js?v=gallery'
+import {control,stopControl} from './control.js?v=banners'
+import {shop,closeBar,watchPayment,ticketStatus,payment} from './bar.js?v=banners'
 const $=q=>document.querySelector(q), main=$('main')
 const film='6 комнат в майнкрафте'
 const address='Геологоразведчиков, 44А, офис 150'
@@ -21,38 +22,7 @@ const label=n=>{
 const mine=()=>f.doc(db,'tickets',auth.currentUser.uid)
 const rates='Все места, включая VIP, бесплатные'
 const back='<a class="back" href="./#schedule">← К расписанию</a>'
-const posters={
- birthday:'День рождения под ключ',
- ricco:'Mr. Ricco',
- candidate:'Выборы 2024',
- service:'Служба по контракту'
-}
-let lastScreen,creative,dismissed
-function promo(screen,parent=main){
- if(lastScreen!==screen){
-   lastScreen=screen
-   dismissed=false
-   const ids=Object.keys(posters)
-   const seen=(sessionStorage.mcPromoCycle||'').split(',').filter(k=>ids.includes(k))
-   const fresh=seen.length===ids.length?[]:seen
-   const options=ids.filter(k=>!fresh.includes(k)&&k!==seen.at(-1))
-   const preferred={home:'birthday',seats:'candidate',bar:'ricco',tickets:'service'}[screen]
-   creative=options.includes(preferred)&&Math.random()<.75?preferred:options[Math.floor(Math.random()*options.length)]
-   sessionStorage.mcPromoCycle=[...fresh,creative].join(',')
- }
- if(dismissed)return
- const title=posters[creative]
- const block=document.createElement('section')
- block.className='promos promo-'+screen
- block.innerHTML=`<div><small>Реклама</small><button aria-label="Скрыть рекламу">×</button></div>
-   <img decoding="async" src="assets/promos/${creative}.jpeg" alt="${title}">`
- zoomable(block.querySelector('img'))
- block.querySelector('button').onclick=()=>{dismissed=true;block.remove()}
- if(screen==='home')$('.movie').append(block)
- else if(screen==='seats')parent.prepend(block)
- else if(screen==='bar')$('#products').before(block)
- else parent.append(block)
-}
+const promo=(screen,parent=main)=>displayBanner(db,screen,parent)
 function home(){
  let d=new Date(show.date+'T12:00')
  main.innerHTML=`<h1 id="schedule">Расписание сеансов</h1>
@@ -176,7 +146,7 @@ function pay(){
 }
 async function render(){
  const current=++page
- stopControl();closeBar();closeFilm();watchPayment(db,auth)
+ closeBanners();stopControl();closeBar();closeFilm();watchPayment(db,auth)
  const id=document.body.id,hash=location.hash
  $('#logout').hidden=!auth.currentUser
  if(id==='index'&&hash==='#reviews'&&!auth.currentUser?.emailVerified)return login()
@@ -193,7 +163,7 @@ async function render(){
  try{
    if(id==='admin'){
      await f.getDoc(f.doc(db,'private/admin'))
-     if(current===page){if(hash==='#bar')shop(db,auth,true);else {control(db,show,showRef,label);filmAdmin(db)}}
+     if(current===page){if(hash==='#banners')bannerAdmin(db);else if(hash==='#bar')shop(db,auth,true);else {control(db,show,showRef,label);filmAdmin(db)}}
    }else{
      const t=(await f.getDoc(mine())).data()
      if(current!==page)return
@@ -205,7 +175,7 @@ async function render(){
 $('#logout').onclick=async()=>{await f.signOut(auth);location.href='./'}
 window.onhashchange=()=>{scrollTo(0,0);render()}
 window.onpageshow=e=>{if(e.persisted)location.reload()}
-window.onpagehide=()=>{stopControl();closeBar();closeFilm()}
+window.onpagehide=()=>{closeBanners();stopControl();closeBar();closeFilm()}
 function refresh(){
  if($('#free')){$('#free').textContent='Свободно мест — '+(8-busy.size)+' из 8';return}
  if(location.hash==='#reviews')return

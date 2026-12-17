@@ -136,7 +136,7 @@ export function payment(db,auth){
    const a=node('a','Открыть билет →');a.href='tickets.html';el.append(a)
  },()=>{$('#payment').textContent='Не удалось загрузить заказ.'}))
 }
-async function resize(file){
+export async function resize(file){
  if(!file.type.startsWith('image/')||file.size>20000000)throw Error()
  const img=await createImageBitmap(file)
  const canvas=document.createElement('canvas')

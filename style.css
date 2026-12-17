@@ -215,3 +215,14 @@ textarea{width:100%;color:white;background:#141517;font:inherit;border:1px solid
 .poster{object-fit:contain;background:#101114}
 @media(max-width:1050px){.partners div{grid-template-columns:repeat(3,1fr)}.partners b:nth-child(4){border:none}}
 @media(max-width:560px){.partners div{grid-template-columns:repeat(2,1fr)}.partners b:nth-child(odd){border:none}.partners b:nth-child(4){border-left:1px solid var(--line)}.poster-edit{display:block}.poster-edit img{display:block;margin-bottom:16px}}
+.admin-links{display:flex;flex-wrap:wrap;gap:12px}
+.banner-layout{display:grid;grid-template-columns:minmax(320px,420px) minmax(0,1fr);align-items:start;gap:32px}
+#banner-editor{margin:0;width:100%;max-width:none;scroll-margin:20px}
+#banner-editor fieldset{margin-top:20px;border:1px solid var(--line);border-radius:12px}
+#banner-editor .available{margin:12px 0}
+.banner-preview{width:100%;max-height:320px;object-fit:contain;margin-top:12px}
+.banner-card{background:#1e1f22;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;align-items:center;gap:18px;margin-bottom:14px;overflow-wrap:anywhere}
+.banner-card img{width:100px;aspect-ratio:3/4;object-fit:contain;cursor:zoom-in;border-radius:8px;flex-shrink:0}
+.banner-card small{display:block;margin-top:5px}
+@media(max-width:940px){.banner-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.banner-card{gap:10px;padding:10px}.banner-card img{width:74px}.banner-card .actions button{padding:9px;font-size:12px}}
