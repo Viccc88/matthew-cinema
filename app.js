@@ -21,6 +21,36 @@ const label=n=>{
 const mine=()=>f.doc(db,'tickets',auth.currentUser.uid)
 const rates='Все места, включая VIP, бесплатные'
 const back='<a class="back" href="./#schedule">← К расписанию</a>'
+const posters={
+ birthday:['День рождения под ключ','Торт появится после титров. Если доживёт до премьеры.'],
+ ricco:['Mr. Ricco','С попкорном пробовали? Мы тоже не рискнули.'],
+ candidate:['Выборы 2024','Обещает второй подлокотник каждому зрителю.'],
+ service:['Служба по контракту','В контракте мелким шрифтом — собрать весь попкорн после сеанса.']
+}
+let lastScreen,creative,dismissed
+function promo(screen,parent=main){
+ if(lastScreen!==screen){
+   lastScreen=screen
+   dismissed=false
+   const ids=Object.keys(posters)
+   const seen=(sessionStorage.mcPromoCycle||'').split(',').filter(k=>ids.includes(k))
+   const fresh=seen.length===ids.length?[]:seen
+   const options=ids.filter(k=>!fresh.includes(k)&&k!==seen.at(-1))
+   const preferred={home:'birthday',seats:'candidate',bar:'ricco',tickets:'service'}[screen]
+   creative=options.includes(preferred)&&Math.random()<.75?preferred:options[Math.floor(Math.random()*options.length)]
+   sessionStorage.mcPromoCycle=[...fresh,creative].join(',')
+ }
+ if(dismissed)return
+ const [title,joke]=posters[creative]
+ const block=document.createElement('section')
+ block.className='promos'
+ block.innerHTML=`<img loading="lazy" decoding="async" src="assets/promos/${creative}.jpeg" alt="${title}">
+   <div><small>Шуточная реклама</small><b>${title}</b><p>${joke}</p></div>
+   <button aria-label="Скрыть рекламу">×</button>`
+ zoomable(block.querySelector('img'))
+ block.querySelector('button').onclick=()=>{dismissed=true;block.remove()}
+ parent.append(block)
+}
 function home(){
  let d=new Date(show.date+'T12:00')
  main.innerHTML=`<h1 id="schedule">Расписание сеансов</h1>
@@ -31,15 +61,9 @@ function home(){
  <small id="free">${ready?'Свободно мест — '+(8-busy.size)+' из 8':'Один сеанс'}</small>${venue}</div></section>
  <section class="partners"><h3>Спонсоры показа</h3><div>
  <b>Vic Банк</b><b>OpenAI</b><b>Matthew Cinema</b><b>Красное &amp; Белое</b><b>ТБанк</b><b>Anthropic</b>
- </div></section><section id="reviews"></section>
- <section class="promos" aria-label="Реклама"><h3>Реклама</h3><div>
- <img loading="lazy" decoding="async" src="assets/promos/birthday.jpeg" alt="День рождения под ключ">
- <img loading="lazy" decoding="async" src="assets/promos/ricco.jpeg" alt="Mr. Ricco — натуральный вкус">
- <img loading="lazy" decoding="async" src="assets/promos/service.jpeg" alt="Служба по контракту">
- <img loading="lazy" decoding="async" src="assets/promos/candidate.jpeg" alt="Наш кандидат — выборы 2024">
- </div></section>`
- document.querySelectorAll('.promos img').forEach(zoomable)
+ </div></section><section id="reviews"></section>`
  filmPage(db,auth)
+ promo('home')
  $('.show').onclick=()=>location.hash='seats'
 }
 function map(){
@@ -57,6 +81,7 @@ function map(){
  }
  document.querySelectorAll('.seat').forEach(b=>b.onclick=()=>{selected=selected===+b.dataset.n?0:+b.dataset.n;update()})
  update()
+ promo('seats',$('aside'))
 }
 function login(){
  const user=auth.currentUser
@@ -102,7 +127,7 @@ function login(){
  }
 }
 function ticket(t,duplicate=false){
- if(!t){main.innerHTML=back+'<h1>Мои билеты</h1><p>Вы пока не купили билет.</p>';return}
+ if(!t){main.innerHTML=back+'<h1>Мои билеты</h1><p>Вы пока не купили билет.</p>';return promo('tickets')}
  const qr=f.qrcode(0,'M')
  qr.addData('MC1-'+t.code)
  qr.make()
@@ -113,6 +138,7 @@ function ticket(t,duplicate=false){
  <p>${t.used?'Проход уже отмечен':'Покажите QR-код при входе в зал.'} При получении заказа покажите этот же код на кассе кинобара.</p></article><button class="primary">Распечатать билеты</button><div class="bar-invite" ${invite?'hidden':''}><a class="primary" href="bar.html">${t.bar?"Мой предзаказ":"Перейти в кинобар"} →</a><p>Еда и напитки оплачиваются отдельно.</p></div>`
  ticketStatus(t.bar)
  $('article+button').onclick=()=>window.print()
+ promo('tickets')
 }
 function pay(){
  if(!selected||busy.has(selected)||!seats.some(i=>i.n===selected))return location.replace('#seats')
@@ -154,7 +180,7 @@ async function render(){
  if(id==='index'&&hash==='#reviews'&&!auth.currentUser?.emailVerified)return login()
  if(id==='index'&&!['#pay','#seats'].includes(hash))return home()
  if(id==='index'&&hash==='#seats')return map()
- if(id==='bar')return shop(db,auth,false)
+ if(id==='bar'){shop(db,auth,false);return promo('bar')}
  if(id==='vic'&&new URLSearchParams(location.search).has('ticket')){
    main.innerHTML='<section class="panel bank"><img src="assets/vic.png" alt="Vic Банк"><p>лица признанные иностранными агентами не могут пользоваться услугами Vic Банка.</p><a class="primary" href="./#pay">Вернуться к оплате</a></section>'
    return
