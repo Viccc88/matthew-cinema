@@ -89,10 +89,31 @@ function orderBox(ref,t,db,admin){
    pay.href='vic.html'
    actions.append(pay)
  }else if(order.status==='pending'){
-   box.append(node('p','Это реальный перевод. Укажите сумму '+money(total(order.items))+' в Т-Банке. Если доступен комментарий, напишите номер заказа '+t.code.slice(0,10).toUpperCase()+'. После перевода вернитесь сюда и нажмите «Я оплатил».'))
+   box.append(node('p','Выберите один способ перевода. Если доступен комментарий, укажите номер заказа '+t.code.slice(0,10).toUpperCase()+'.'))
    const a=node('a','Перейти в Т-Банк ↗','bank-link')
    a.href=link;a.target='_blank';a.rel='noopener noreferrer'
-   actions.append(a)
+   const methods=node('div','','actions')
+   const details=node('div','','phone-details')
+   details.hidden=true
+   const phone=btn('Из другого банка по СБП',async()=>{
+     details.hidden=!details.hidden
+     phone.setAttribute('aria-expanded',!details.hidden)
+     if(details.hidden)return
+     details.textContent='Загрузка реквизитов…'
+     try{
+       const number=(await f.getDoc(f.doc(db,'private','barPayment'))).data().phone
+       if(!/^7\d{10}$/.test(number))throw Error()
+       const formatted=number.replace(/^7(\d{3})(\d{3})(\d\d)(\d\d)$/,'+7 $1 $2-$3-$4')
+       const copy=btn('Скопировать номер',async()=>{
+         try{await navigator.clipboard.writeText('+'+number);copy.textContent='Скопировано'}
+         catch{copy.textContent='Выделите номер и скопируйте вручную'}
+       })
+       details.replaceChildren(node('b',formatted),copy,node('p','В приложении своего банка выберите перевод по СБП на этот номер. Банк получателя — Т‑Банк. Сумма — '+money(total(order.items))+'. Перед отправкой проверьте получателя и сумму.'))
+     }catch{details.textContent='Номер недоступен. Обновите страницу и проверьте статус заказа.'}
+   })
+   phone.setAttribute('aria-expanded','false')
+   methods.append(a,phone)
+   box.append(methods,details,node('p','После перевода вернитесь сюда и нажмите «Я оплатил». Дождитесь подтверждения администратора.'))
    transition('Я оплатил','review','Отправить заказ на проверку оплаты?')
    transition('Отменить заказ',null,'Отменить заказ? Делайте это только если ещё не переводили деньги.')
  }else if(order.status==='review')box.append(node('p','Администратор проверит перевод. Повторно платить не нужно.'))

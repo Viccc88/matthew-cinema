@@ -4,6 +4,10 @@ service cloud.firestore {
   function verified() {return request.auth != null && request.auth.token.email_verified == true;}
   function admin() {return verified() && request.auth.token.email == get(/databases/$(database)/documents/private/admin).data.email;}
   match /private/admin {allow get: if admin();}
+  match /private/barPayment {
+    allow get: if verified() &&
+      get(/databases/$(database)/documents/tickets/$(request.auth.uid)).data.bar.status == 'pending';
+  }
   match /public/show {
     allow read: if true;
     allow create,update: if admin() && request.resource.data.keys().hasOnly(['date','time'])

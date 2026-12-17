@@ -147,3 +147,8 @@ main.wrap{padding-top:26px}
 .welcome{margin-top:0}
 .welcome h1{color:#bbf6a0}
 @media print{.welcome{display:none}}
+.phone-details{margin:18px 0 0;padding:16px;border-radius:12px;background:#222428}
+.phone-details b{display:block;user-select:all;font-size:19px}
+.phone-details button{margin:8px 0 14px;color:#beff55}
+.phone-details p{margin:0}
+.vic-checkout .actions+p,.vic-checkout .phone-details+p{margin:20px 0 0}

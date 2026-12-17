@@ -1,4 +1,4 @@
-import {adminOrder,summary} from './bar.js'
+import {adminOrder,summary} from './bar.js?v=phone'
 import * as f from './assets/services.js'
 let stream,timer,epoch=0
 let unsubscribe

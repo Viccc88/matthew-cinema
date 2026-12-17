@@ -2,8 +2,8 @@ import {premiere} from './data/schedule.js?v=bar'
 import {seats,hall} from './data/hall.js'
 import config from './data/cloud.js'
 import * as f from './assets/services.js'
-import {control,stopControl} from './control.js?v=scan2'
-import {shop,closeBar,watchPayment,ticketStatus,payment} from './bar.js'
+import {control,stopControl} from './control.js?v=phone'
+import {shop,closeBar,watchPayment,ticketStatus,payment} from './bar.js?v=phone'
 const $=q=>document.querySelector(q), main=$('main')
 const film='6 комнат в майнкрафте'
 const address='Геологоразведчиков, 44А, офис 150'
@@ -181,5 +181,3 @@ f.onSnapshot(f.collection(db,'sold'),snap=>{
  ready=true
  refresh()
 })
-
-
