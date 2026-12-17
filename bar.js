@@ -1,4 +1,4 @@
-import * as f from './assets/services.js'
+import * as f from './cinema.js'
 const link='https://t.tb.ru/pm_short/9YInQd1GIRI'
 const states={pending:'Ожидает оплаты',review:'На проверке',paid:'Оплачен',issued:'Выдан'}
 const money=n=>n.toLocaleString('ru-RU')+' ₽'
@@ -24,7 +24,7 @@ export function watchPayment(db,auth){
    note.id='paid-note'
    note.setAttribute('role','status')
    const a=node('a','✓ Оплата кинобара подтверждена · '+money(total(latest.items))+(latest.status==='issued'?' · Заказ выдан':' · Открыть заказ →'))
-   a.href='vic.html'
+   a.href=f.url('vic.html')
    const close=btn('×',()=>{localStorage.setItem(key,'1');note.remove()})
    close.setAttribute('aria-label','Закрыть уведомление')
    note.append(a,close)
@@ -37,7 +37,7 @@ export function ticketStatus(order=latest){
  invite.querySelector('p').textContent=order?'Кинобар · '+states[order.status]+' · '+money(total(order.items)):'Еда и напитки оплачиваются отдельно.'
  const a=invite.querySelector('a')
  a.textContent=order?'Мой предзаказ →':'Перейти в кинобар →'
- a.href=order?'vic.html':'bar.html'
+ a.href=f.url(order?'vic.html':'bar.html')
 }
 const node=(tag,text,cls='')=>{
  const el=document.createElement(tag)
@@ -86,7 +86,7 @@ function orderBox(ref,t,db,admin){
    if(order.status==='pending')transition('Отменить заказ',null,'Отменить неоплаченный заказ? Убедитесь, что деньги не поступали.')
  }else if(order.status==='pending'&&document.body.id!=='vic'){
    const pay=node('a','Перейти к оплате · Vic Банк →','bank-link')
-   pay.href='vic.html'
+   pay.href=f.url('vic.html')
    actions.append(pay)
  }else if(order.status==='pending'){
    box.append(node('p','Выберите один способ перевода. Если доступен комментарий, укажите номер заказа '+t.code.slice(0,10).toUpperCase()+'.'))
@@ -101,7 +101,7 @@ function orderBox(ref,t,db,admin){
      if(details.hidden)return
      details.textContent='Загрузка реквизитов…'
      try{
-       const number=(await f.getDoc(f.doc(db,'private','barPayment'))).data().phone
+       const number=(await f.getDoc(f.doc(db,'private/barPayment'))).data().phone
        if(!/^7\d{10}$/.test(number))throw Error()
        const formatted=number.replace(/^7(\d{3})(\d{3})(\d\d)(\d\d)$/,'+7 $1 $2-$3-$4')
        const copy=btn('Скопировать номер',async()=>{
@@ -126,14 +126,14 @@ let unsubs=[]
 export function closeBar(){unsubs.forEach(u=>u());unsubs=[]}
 export function payment(db,auth){
  const ref=f.doc(db,'tickets',auth.currentUser.uid)
- $('main').innerHTML='<a href="bar.html" class="back">← В кинобар</a><section id="payment"></section>'
+ $('main').innerHTML='<a href="'+f.url('bar.html')+'" class="back">← В кинобар</a><section id="payment"></section>'
  unsubs.push(f.onSnapshot(ref,s=>{
    const t=s.data(),el=$('#payment')
    if(!el)return
    el.replaceChildren()
    if(!t?.bar){el.textContent='У вас нет предзаказа. Выберите товары в кинобаре.';return}
    el.append(node('h1','Заказ № '+t.code.slice(0,10).toUpperCase()),orderBox(ref,t,db,false))
-   const a=node('a','Открыть билет →');a.href='tickets.html';el.append(a)
+   const a=node('a','Открыть билет →');a.href=f.url('tickets.html');el.append(a)
  },()=>{$('#payment').textContent='Не удалось загрузить заказ.'}))
 }
 export async function resize(file){
@@ -243,7 +243,7 @@ export function shop(db,auth,admin){
        basket.append(node('h3','Заказ № '+ticket.code.slice(0,10).toUpperCase()),orderBox(owner,ticket,db,false))
      }else if(!ticket||ticket.used){
        const a=node('a',ticket?'Проход уже отмечен. Открыть билет':owner?'Для предзаказа оформите билет →':'Войти или оформить билет →','back')
-       a.href=ticket||!owner?'tickets.html':'./#schedule'
+       a.href=f.url(ticket||!owner?'tickets.html':'./#schedule')
        basket.append(a)
      }else if(cart.size){
        const items=visible.filter(d=>cart.has(d.id)).map(d=>({id:d.id,name:d.data().name,price:d.data().price,qty:cart.get(d.id)}))
@@ -257,7 +257,7 @@ export function shop(db,auth,admin){
            if(current?.code!==code||current.used||current.bar)throw Error()
            tx.update(owner,{bar:order})
          })
-         cart.clear();location.href='vic.html'
+         cart.clear();location.href=f.url('vic.html')
        },'primary'))
        basket.append(box)
      }

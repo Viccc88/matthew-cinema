@@ -1,4 +1,4 @@
-import * as f from './assets/services.js'
+import * as f from './cinema.js'
 const fallback='assets/poster.svg'
 const observers=[]
 export function closeFilm(){observers.splice(0).forEach(stop=>stop())}
@@ -91,7 +91,7 @@ export function filmPage(db,auth){
    root.scrollIntoView()
  }
 }
-async function encode(file){
+export async function encode(file){
  if(file.size>20*1024*1024||!['image/png','image/jpeg','image/webp'].includes(file.type))throw Error()
  const img=await createImageBitmap(file)
  try{

@@ -1,5 +1,5 @@
-import {adminOrder,summary} from './bar.js?v=banners'
-import * as f from './assets/services.js'
+import {adminOrder,summary} from './bar.js?v=movies'
+import * as f from './cinema.js'
 let stream,timer,epoch=0
 let unsubscribe
 export function stopControl(){
@@ -16,10 +16,10 @@ export function stopCamera(){
 export function control(db,show,ref,label){
  const $=q=>document.querySelector(q)
  $('main').innerHTML=`<h1>Управление кинотеатром</h1>
- <div class="admin-links"><a class="primary" href="#bar">Товары и фото кинобара →</a><a class="primary" href="#banners">Рекламные баннеры →</a></div><form><h3>Перенести премьеру</h3><label>Дата<input type="date" required></label><label>Время<input type="time" required></label>
+ <div class="admin-links"><a class="primary" href="admin.html#films">Фильмы →</a><a class="primary" href="#bar">Товары и фото кинобара →</a><a class="primary" href="#banners">Рекламные баннеры →</a></div><form><h3>Перенести премьеру</h3><label>Дата<input type="date" required></label><label>Время<input type="time" required></label>
  <p>Изменения появятся и в уже купленных билетах.</p><button class="primary">Сохранить</button><output></output></form>
  <details id="film-tools" class="panel"><summary>Постер и рецензии</summary></details>
- <section class="panel"><h2>Проверка билетов</h2>
+ <section class="panel"><h2>Проверка билетов</h2><p class="scan-title"></p>
  <div class="stations"><button data-mode="bar" aria-pressed="false">Касса кинобара</button><button data-mode="hall" aria-pressed="false">Вход в зал</button></div>
  <p id="hint">Выберите, где сканируете билет.</p>
  <video muted playsinline hidden></video><output role="status"></output><button class="primary" id="scan" disabled>Сканировать QR</button>
@@ -28,6 +28,7 @@ export function control(db,show,ref,label){
  <div class="filters" aria-label="Статус билета"></div>
  <output id="result" aria-live="polite"></output>
  <div id="list">Загрузка билетов…</div></section>`
+ $('.scan-title').textContent=f.describe(show)
  let records=[],filter=0
  const result=$('#result')
  const number=t=>'№ '+t.code.slice(0,10).toUpperCase()
@@ -84,7 +85,12 @@ export function control(db,show,ref,label){
  $('form').onsubmit=async e=>{
    e.preventDefault()
    try{
-     await f.setDoc(ref,{date:$('[type=date]').value,time:$('[type=time]').value})
+     const date=$('[type=date]').value,time=$('[type=time]').value
+     if((await f.allFilms(db)).some(m=>m.id!==f.filmId&&m.active&&m.date===date&&m.time===time)){
+       $('form output').textContent='На это время уже назначен показ.';return
+     }
+     await f.setDoc(ref,{date,time},{merge:true})
+     $('.scan-title').textContent=f.describe({...show,date,time})
      $('form output').textContent='Сохранено'
    }catch{$('form output').textContent='Не удалось сохранить дату.'}
  }
@@ -110,7 +116,7 @@ export function control(db,show,ref,label){
    try{
      const list=await f.getDocs(f.collection(db,'tickets'))
      const t=list.docs.find(d=>d.data().code===data.slice(4))
-     if(!t){out.textContent='Билет не найден.';return}
+     if(!t){out.textContent='Билет не найден на этом сеансе. Проверьте выбранный фильм.';return}
      const result=await f.runTransaction(db,async tx=>{
        const item=(await tx.get(t.ref)).data()
        if(!item||item.code!==data.slice(4))throw Error('changed')

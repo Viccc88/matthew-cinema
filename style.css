@@ -226,3 +226,14 @@ textarea{width:100%;color:white;background:#141517;font:inherit;border:1px solid
 .banner-card small{display:block;margin-top:5px}
 @media(max-width:940px){.banner-layout{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.banner-card{gap:10px;padding:10px}.banner-card img{width:74px}.banner-card .actions button{padding:9px;font-size:12px}}
+.film-picker:not(:empty){margin:24px 0}
+.film-picks{display:flex;flex-wrap:wrap;gap:12px}
+.film-picks a{color:white;background:#202226;border:1px solid #44474d;border-radius:12px;font-size:14px;padding:13px 15px;max-width:100%;overflow-wrap:anywhere}
+.film-picks a:hover,.film-picks [aria-current]{background:#401c21;border-color:#ef4545}
+#movie-editor{width:100%;margin:0;min-width:0}
+#movie-list img{aspect-ratio:2/3;cursor:default}
+#movie-list a{padding:10px 0;font-size:13px}
+#movie-list .actions{align-items:center}
+.movie h2,.scan-title,h3{overflow-wrap:anywhere}
+.scan-title{color:#fff;font-weight:700}
+@media print{.film-picker{display:none}}

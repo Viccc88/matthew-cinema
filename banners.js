@@ -1,5 +1,5 @@
 import * as f from './assets/services.js'
-import {resize,zoomable} from './bar.js?v=banners'
+import {resize,zoomable} from './bar.js?v=movies'
 const pages={home:'Главная',seats:'Выбор места',bar:'Кинобар',tickets:'Билеты'}
 const original={birthday:'День рождения под ключ',ricco:'Mr. Ricco',candidate:'Выборы 2024',service:'Служба по контракту'}
 const defaults=Object.fromEntries(Object.entries(original).map(([id,title])=>[id,{title,active:true,pages:Object.keys(pages)}]))

@@ -1,19 +1,19 @@
-import {displayBanner,bannerAdmin,closeBanners} from './banners.js'
-import {premiere} from './data/schedule.js?v=bar'
-import {filmPage,filmAdmin,closeFilm} from './film.js'
+import {displayBanner,bannerAdmin,closeBanners} from './banners.js?v=movies'
+import {manageFilms} from './movies.js'
+import {filmPage,filmAdmin,closeFilm} from './film.js?v=movies'
 import {seats,hall} from './data/hall.js'
 import config from './data/cloud.js'
-import * as f from './assets/services.js'
-import {control,stopControl} from './control.js?v=banners'
-import {shop,closeBar,watchPayment,ticketStatus,payment} from './bar.js?v=banners'
+import * as f from './cinema.js'
+import {control,stopControl} from './control.js?v=movies'
+import {shop,closeBar,watchPayment,ticketStatus,payment} from './bar.js?v=movies'
 const $=q=>document.querySelector(q), main=$('main')
-const film='6 комнат в майнкрафте'
+let film
 const address='Геологоразведчиков, 44А, офис 150'
 const venue=`<div class="venue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>${address}</div>`
 const app=f.initializeApp(config),auth=f.getAuth(app),db=f.getFirestore(app)
 auth.languageCode='ru'
-const showRef=f.doc(db,'public/show')
-let show={...premiere}, busy=new Set(), ready=false, selected=Number(sessionStorage.mcSeat), page=0
+const showRef=f.screening(db,f.filmId)
+let show={...f.original}, busy=new Set(), ready=false, selected=Number(sessionStorage[f.seatKey]), page=0
 const info=()=>new Date(show.date+'T12:00').toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'})+' · '+show.time+' · '+hall
 const label=n=>{
  const i=seats.find(s=>s.n===+n)
@@ -24,6 +24,11 @@ const rates='Все места, включая VIP, бесплатные'
 const back='<a class="back" href="./#schedule">← К расписанию</a>'
 const promo=(screen,parent=main)=>displayBanner(db,screen,parent)
 function home(){
+ if(!show.active){
+   main.innerHTML='<h1>Расписание сеансов</h1><div id="catalog"></div>'
+   f.chooser(db,auth,$('#catalog'),'home')
+   return
+ }
  let d=new Date(show.date+'T12:00')
  main.innerHTML=`<h1 id="schedule">Расписание сеансов</h1>
  <div class="day"><b>${d.toLocaleDateString('ru',{weekday:'long'})}</b>${d.toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'})}</div>
@@ -34,6 +39,7 @@ function home(){
  <section class="partners"><h3>Спонсоры показа</h3><div>
  <b>Vic Банк</b><b>OpenAI</b><b>Matthew Cinema</b><b>Красное &amp; Белое</b><b>ТБанк</b><b>Anthropic</b>
  </div></section><section id="reviews"></section>`
+ f.addChooser(db,auth,'home',$('.day'))
  filmPage(db,auth)
  promo('home')
  $('.show').onclick=()=>location.hash='seats'
@@ -47,7 +53,7 @@ function map(){
  <div class="row summary" aria-live="polite"></div><p>Один билет на подтверждённый адрес почты.</p></div>
  <aside><a href="assets/hall.png" target="_blank"><img src="assets/hall.png" alt="План зала">Открыть план зала ↗</a></aside></div>`
  function update(){
-   sessionStorage.mcSeat=selected
+   sessionStorage[f.seatKey]=selected
    document.querySelectorAll('.seat').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===selected))
    $('.summary').innerHTML=selected?`<b>${label(selected)}<br>Бесплатно</b><a class="primary" href="#pay">Оформить →</a>`:busy.size===8?'Все билеты проданы':'Выберите одно место'
  }
@@ -99,12 +105,12 @@ function login(){
  }
 }
 function ticket(t,duplicate=false){
- if(!t){main.innerHTML=back+'<h1>Мои билеты</h1><p>Вы пока не купили билет.</p>';return promo('tickets')}
+ if(!t){main.innerHTML=back+'<h1>Билеты</h1><p>У вас нет билета на фильм «'+film+'».</p>';return promo('tickets')}
  const qr=f.qrcode(0,'M')
  qr.addData('MC1-'+t.code)
  qr.make()
  const notice=duplicate?'<div role="status" class="ticket-limit"><h1>У вас уже есть билет</h1><p>На этот сеанс можно иметь только 1 билет. Вот ваш билет с QR-кодом.</p></div>':''
- const invite=location.hash==='#booked'&&!t.bar&&!t.used?'<section class="panel welcome"><h1>Билет оформлен!</h1><h3>Попкорн и напитки к сеансу?</h3><p>Оформите предзаказ в кинобаре. Еда и напитки оплачиваются отдельно.</p><div class="row"><a class="primary" href="bar.html">Перейти в кинобар →</a><a href="tickets.html">Только билет</a></div></section>':''
+ const invite=location.hash==='#booked'&&!t.bar&&!t.used?`<section class="panel welcome"><h1>Билет оформлен!</h1><h3>Попкорн и напитки к сеансу?</h3><p>Оформите предзаказ в кинобаре. Еда и напитки оплачиваются отдельно.</p><div class="row"><a class="primary" href="${f.url('bar.html')}">Перейти в кинобар →</a><a href="${f.url('tickets.html')}">Только билет</a></div></section>`:''
  main.innerHTML=invite+back+notice+`<article class="panel"><b>Matthew Cinema</b><h2>${film}</h2><p>${info()}</p>
  ${venue}<b>${label(t.seat)}</b><div class="qr">${qr.createSvgTag(6,24)}</div>Заказ № ${t.code.slice(0,10).toUpperCase()}
  <p>${t.used?'Проход уже отмечен':'Покажите QR-код при входе в зал.'} При получении заказа покажите этот же код на кассе кинобара.</p></article><button class="primary">Распечатать билеты</button><div class="bar-invite" ${invite?'hidden':''}><a class="primary" href="bar.html">${t.bar?"Мой предзаказ":"Перейти в кинобар"} →</a><p>Еда и напитки оплачиваются отдельно.</p></div>`
@@ -115,7 +121,7 @@ function ticket(t,duplicate=false){
 function pay(){
  if(!selected||busy.has(selected)||!seats.some(i=>i.n===selected))return location.replace('#seats')
  main.innerHTML=`<a class="back" href="#seats">← Изменить место</a><h1>Ваш заказ</h1><section class="panel"><h3>${film}</h3><p>${info()}</p>${venue}<div class="row">${label(selected)}<b>Бесплатно</b></div></section>
- <section class="panel"><h3>Способ оплаты</h3><p>Демонстрационная оплата без списания денег</p><div class="methods"><a href="vic.html?ticket"><img src="assets/vic.png" alt="Vic Банк"></a><button class="primary" id="aura">Aura Pay</button></div><output></output></section>`
+ <section class="panel"><h3>Способ оплаты</h3><p>Демонстрационная оплата без списания денег</p><div class="methods"><a href="${f.url('vic.html?ticket')}"><img src="assets/vic.png" alt="Vic Банк"></a><button class="primary" id="aura">Aura Pay</button></div><output></output></section>`
  $('#aura').onclick=async e=>{
    e.currentTarget.disabled=true
    const seat=String(selected),ref=f.doc(db,'sold',seat),owner=mine(),code=crypto.randomUUID().replaceAll('-','')
@@ -125,14 +131,14 @@ function pay(){
        const previous=await tx.get(owner)
        if(previous.exists())return previous.data()
        if((await tx.get(ref)).exists())throw Error('Место уже куплено.')
-       const now=(await tx.get(showRef)).data()||premiere
-       if(original!==info()||now.date!==show.date||now.time!==show.time)throw Error('Сеанс перенесён.')
+       const now=(await tx.get(showRef)).data()||f.original
+       if(now.active===false||original!==info()||now.date!==show.date||now.time!==show.time)throw Error('Сеанс перенесён.')
        tx.set(owner,{seat,code,used:false,email:auth.currentUser.email,price:0})
        tx.set(ref,{taken:true})
      })
-     sessionStorage.removeItem('mcSeat')
+     sessionStorage.removeItem(f.seatKey)
      if(existing)return ticket(existing,true)
-     location.replace('tickets.html#booked')
+     location.replace(f.url('tickets.html#booked'))
    }catch(err){
      if(busy.has(selected)){
        location.replace('#seats')
@@ -151,10 +157,11 @@ async function render(){
  $('#logout').hidden=!auth.currentUser
  if(id==='index'&&hash==='#reviews'&&!auth.currentUser?.emailVerified)return login()
  if(id==='index'&&!['#pay','#seats'].includes(hash))return home()
+ if(id==='index'&&!show.active)return home()
  if(id==='index'&&hash==='#seats')return map()
- if(id==='bar'){shop(db,auth,false);return promo('bar')}
+ if(id==='bar'){shop(db,auth,false);f.addChooser(db,auth,'bar',$('#basket'));return promo('bar')}
  if(id==='vic'&&new URLSearchParams(location.search).has('ticket')){
-   main.innerHTML='<section class="panel bank"><img src="assets/vic.png" alt="Vic Банк"><p>лица признанные иностранными агентами не могут пользоваться услугами Vic Банка.</p><a class="primary" href="./#pay">Вернуться к оплате</a></section>'
+   main.innerHTML='<section class="panel bank"><img src="assets/vic.png" alt="Vic Банк"><p>лица признанные иностранными агентами не могут пользоваться услугами Vic Банка.</p><a class="primary" href="'+f.url('./#pay')+'">Вернуться к оплате</a></section>'
    return
  }
  if(!auth.currentUser?.emailVerified)return login()
@@ -163,11 +170,11 @@ async function render(){
  try{
    if(id==='admin'){
      await f.getDoc(f.doc(db,'private/admin'))
-     if(current===page){if(hash==='#banners')bannerAdmin(db);else if(hash==='#bar')shop(db,auth,true);else {control(db,show,showRef,label);filmAdmin(db)}}
+     if(current===page){if(hash==='#films')await manageFilms(db);else if(hash==='#banners')bannerAdmin(db);else if(hash==='#bar')shop(db,auth,true);else {control(db,show,showRef,label);filmAdmin(db);f.addChooser(db,auth,'admin',main.querySelector('form'))}}
    }else{
      const t=(await f.getDoc(mine())).data()
      if(current!==page)return
-     if(id==='tickets'||t)ticket(t,id!=='tickets')
+     if(id==='tickets'||t){ticket(t,id!=='tickets');if(id==='tickets')f.addChooser(db,auth,'tickets',main.querySelector('article')||main.querySelector('h1'))}
      else pay()
    }
  }catch(e){if(current===page)main.innerHTML=back+'<p>'+(e.code==='permission-denied'?'Доступ запрещён.':'Не удалось получить данные. Обновите страницу.')+'</p>'}
@@ -181,12 +188,24 @@ function refresh(){
  if(location.hash==='#reviews')return
  if(document.body.id==='index'&&location.hash!=='#pay')render()
 }
+function applyShow(data){
+ Object.assign(show,data)
+ film=f.escapeTitle(show.title)
+ if(document.body.id==='index')document.title=show.title+' — Matthew Cinema'
+}
+for(const a of document.querySelectorAll('header .mine,header .snacks,footer a'))a.href=f.url(a.getAttribute('href'))
 await auth.authStateReady()
+const initial=await f.getDoc(showRef).catch(()=>null)
+if(!initial||(f.filmId&&!initial.exists())){
+ main.innerHTML=back+'<p>Сеанс недоступен. Проверьте подключение или выберите другой фильм.</p>'
+ throw Error('Screening unavailable')
+}
+applyShow(initial.data()||f.original)
 render()
 f.onSnapshot(showRef,s=>{
  if(!s.exists())return
- const changed=show.date!==s.data().date||show.time!==s.data().time
- Object.assign(show,s.data())
+ const changed=['date','time','title','active'].some(k=>k in s.data()&&show[k]!==s.data()[k])
+ applyShow(s.data())
  if(document.body.id!=='bar'&&changed&&!$('form')&&!$('#aura:disabled')&&!$('main h1:only-child'))render()
 })
 f.onSnapshot(f.collection(db,'sold'),snap=>{
