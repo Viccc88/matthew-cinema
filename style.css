@@ -113,6 +113,12 @@ main.wrap{padding-top:26px}
 .ticket-limit h1{font-size:24px;margin-bottom:8px}
 .ticket-limit p{margin:0}
 @media print{.ticket-limit{display:none}}
+.promos{border-top:1px solid var(--line);margin-top:42px;padding-top:22px}
+.promos h3{margin:0 0 12px;color:#a6a7ae;font-size:12px;letter-spacing:1.6px;text-transform:uppercase}
+.promos div{display:grid;grid-template-columns:repeat(4,minmax(0,142px));gap:clamp(7px,1.5vw,16px)}
+.promos img{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;cursor:zoom-in;border-radius:8px}
+.promos img:is(:hover,:focus-visible){outline:2px solid #fff;outline-offset:2px}
+@media print{.promos{display:none}}
 @media(max-width:480px){.filters,.actions{font-size:13px;gap:7px}.orders .row{gap:4px}}
 #products{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:18px}
 .product,.bar-box{border-radius:16px;background:#1f2024;padding:18px;overflow-wrap:anywhere;border:1px solid var(--line)}

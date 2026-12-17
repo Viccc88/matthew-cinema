@@ -3,8 +3,8 @@ import {filmPage,filmAdmin,closeFilm} from './film.js'
 import {seats,hall} from './data/hall.js'
 import config from './data/cloud.js'
 import * as f from './assets/services.js'
-import {control,stopControl} from './control.js?v=photos'
-import {shop,closeBar,watchPayment,ticketStatus,payment} from './bar.js?v=photos'
+import {control,stopControl} from './control.js?v=gallery'
+import {shop,closeBar,watchPayment,ticketStatus,payment,zoomable} from './bar.js?v=gallery'
 const $=q=>document.querySelector(q), main=$('main')
 const film='6 комнат в майнкрафте'
 const address='Геологоразведчиков, 44А, офис 150'
@@ -31,7 +31,14 @@ function home(){
  <small id="free">${ready?'Свободно мест — '+(8-busy.size)+' из 8':'Один сеанс'}</small>${venue}</div></section>
  <section class="partners"><h3>Спонсоры показа</h3><div>
  <b>Vic Банк</b><b>OpenAI</b><b>Matthew Cinema</b><b>Красное &amp; Белое</b><b>ТБанк</b><b>Anthropic</b>
- </div></section><section id="reviews"></section>`
+ </div></section><section id="reviews"></section>
+ <section class="promos" aria-label="Реклама"><h3>Реклама</h3><div>
+ <img loading="lazy" decoding="async" src="assets/promos/birthday.jpeg" alt="День рождения под ключ">
+ <img loading="lazy" decoding="async" src="assets/promos/ricco.jpeg" alt="Mr. Ricco — натуральный вкус">
+ <img loading="lazy" decoding="async" src="assets/promos/service.jpeg" alt="Служба по контракту">
+ <img loading="lazy" decoding="async" src="assets/promos/candidate.jpeg" alt="Наш кандидат — выборы 2024">
+ </div></section>`
+ document.querySelectorAll('.promos img').forEach(zoomable)
  filmPage(db,auth)
  $('.show').onclick=()=>location.hash='seats'
 }

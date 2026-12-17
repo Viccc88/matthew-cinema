@@ -157,7 +157,7 @@ async function resize(file){
    throw Error()
  }finally{img.close()}
 }
-function zoomable(img){
+export function zoomable(img){
  img.tabIndex=0
  img.setAttribute('role','button')
  img.title='Увеличить фото'
