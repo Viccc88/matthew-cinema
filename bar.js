@@ -139,15 +139,44 @@ export function payment(db,auth){
 async function resize(file){
  if(!file.type.startsWith('image/')||file.size>20000000)throw Error()
  const img=await createImageBitmap(file)
- const canvas=document.createElement('canvas'),k=Math.min(1,720/Math.max(img.width,img.height))
- canvas.width=Math.max(1,img.width*k);canvas.height=Math.max(1,img.height*k)
- const ctx=canvas.getContext('2d')
- ctx.fillStyle='#242528';ctx.fillRect(0,0,canvas.width,canvas.height)
- ctx.drawImage(img,0,0,canvas.width,canvas.height)
- img.close()
- const url=canvas.toDataURL('image/jpeg',.78)
- if(url.length>700000)throw Error()
- return url
+ const canvas=document.createElement('canvas')
+ try{
+   const longest=Math.max(img.width,img.height)
+   for(let size=Math.min(1600,longest);size>=1;size=Math.floor(size*.75)){
+     canvas.width=Math.max(1,Math.round(img.width*size/longest))
+     canvas.height=Math.max(1,Math.round(img.height*size/longest))
+     const ctx=canvas.getContext('2d')
+     ctx.imageSmoothingQuality='high'
+     ctx.drawImage(img,0,0,canvas.width,canvas.height)
+     for(const quality of [.92,.84,.76]){
+       const url=canvas.toDataURL('image/webp',quality)
+       if(url.startsWith('data:image/')&&url.length<=700000)return url
+       if(url.startsWith('data:image/png'))break
+     }
+   }
+   throw Error()
+ }finally{img.close()}
+}
+function zoomable(img){
+ img.tabIndex=0
+ img.setAttribute('role','button')
+ img.title='Увеличить фото'
+ img.onclick=()=>{
+   const dialog=document.createElement('dialog'),large=new Image()
+   dialog.className='photo-view'
+   dialog.setAttribute('aria-label',img.alt)
+   large.src=img.src;large.alt=img.alt
+   const close=node('button','×')
+   close.setAttribute('aria-label','Закрыть фото')
+   dialog.append(large,close)
+   dialog.onclick=()=>dialog.close()
+   dialog.onclose=()=>dialog.remove()
+   document.body.append(dialog)
+   dialog.showModal()
+ }
+ img.onkeydown=e=>{
+   if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click()}
+ }
 }
 export function shop(db,auth,admin){
  const user=auth.currentUser
@@ -168,6 +197,7 @@ export function shop(db,auth,admin){
  <div id="basket" aria-live="polite"></div><section id="products">Загрузка меню…</section>`
  if(admin){
    const form=$('#product'),photo=$('#photo'),thumb=$('#thumb')
+   zoomable(thumb)
    let photoData='',version=0
    function preview(url){photoData=url;thumb.hidden=!url;thumb.src=url||'assets/poster.svg'}
    form.onreset=()=>{editing=null;version++;preview('');$('#product h3').textContent='Новый товар';$('output').textContent='';$('#product .primary').disabled=false}
@@ -237,6 +267,7 @@ export function shop(db,auth,admin){
      const p=d.data(),card=node('article','','product')
      if(p.photo){
        const img=document.createElement('img');img.src=p.photo;img.alt=p.name
+       zoomable(img)
        card.append(img)
      }
      card.append(node('h3',p.name),node('b',money(p.price)+(p.active?'':' · Скрыт')))
