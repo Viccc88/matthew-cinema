@@ -1,7 +1,6 @@
-import * as api from './assets/services.js'
-import {premiere} from './data/schedule.js?v=bar'
-export * from './assets/services.js'
-export const original={...premiere,title:'6 комнат в майнкрафте',active:true}
+import * as api from './assets/services.js?v=invite'
+export * from './assets/services.js?v=invite'
+export const original={price:0,active:true}
 const param=new URLSearchParams(location.search).get('film')
 export const filmId=/^[a-f0-9-]{36}$/.test(param)?param:''
 export const seatKey='mcSeat'+filmId

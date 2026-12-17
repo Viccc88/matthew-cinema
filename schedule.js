@@ -1,7 +1,7 @@
-import * as f from './cinema.js?v=sessions'
-import {filmPage,closeFilm} from './film.js?v=sessions'
-import {closeBanners} from './banners.js?v=sessions'
-import {collection,doc} from './assets/services.js'
+import * as f from './cinema.js?v=invite'
+import {filmPage,closeFilm} from './film.js?v=invite'
+import {closeBanners} from './banners.js?v=invite'
+import {collection,doc} from './assets/services.js?v=invite'
 const stops=[],live=[]
 export function closeSchedule(){
  stops.splice(0).forEach(fn=>fn())

@@ -1,5 +1,6 @@
-import * as f from './cinema.js?v=sessions'
-const link='https://t.tb.ru/pm_short/9YInQd1GIRI'
+import * as f from './cinema.js?v=invite'
+let link
+export function setPaymentLink(url){link=url}
 const states={pending:'Ожидает оплаты',review:'На проверке',paid:'Оплачен',issued:'Выдан'}
 const money=n=>n.toLocaleString('ru-RU')+' ₽'
 const total=items=>items.reduce((sum,i)=>sum+i.qty*i.price,0)

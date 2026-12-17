@@ -1,55 +1,21 @@
-import {schedule,closeSchedule} from './schedule.js'
-import {displayBanner,bannerAdmin,closeBanners} from './banners.js?v=sessions'
-import {manageFilms} from './movies.js?v=sessions'
-import {filmPage,filmAdmin,closeFilm} from './film.js?v=sessions'
+import {enter,restricted,invitations} from './invite.js'
+import {setPaymentLink} from './bar.js?v=invite'
+import {schedule,closeSchedule} from './schedule.js?v=invite'
+import {displayBanner,bannerAdmin,closeBanners} from './banners.js?v=invite'
+import {manageFilms} from './movies.js?v=invite'
+import {filmPage,filmAdmin,closeFilm} from './film.js?v=invite'
 import {seats,hall} from './data/hall.js'
 import config from './data/cloud.js'
-import * as f from './cinema.js?v=sessions'
-import {control,stopControl} from './control.js?v=sessions'
-import {shop,closeBar,watchPayment,ticketStatus,payment} from './bar.js?v=sessions'
+import * as f from './cinema.js?v=invite'
+import {control,stopControl} from './control.js?v=invite'
+import {shop,closeBar,watchPayment,ticketStatus,payment} from './bar.js?v=invite'
 const $=q=>document.querySelector(q), main=$('main')
 let film
-const address='Геологоразведчиков, 44А, офис 150'
-const venue=`<div class="venue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>${address}</div>`
 const app=f.initializeApp(config),auth=f.getAuth(app),db=f.getFirestore(app)
 auth.languageCode='ru'
-const showRef=f.screening(db,f.filmId)
-let show={...f.original}, busy=new Set(), ready=false, selected=Number(sessionStorage[f.seatKey]), page=0
-const info=()=>new Date(show.date+'T12:00').toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'})+' · '+show.time+' · '+hall
-const label=n=>{
- const i=seats.find(s=>s.n===+n)
- return 'Ряд '+i.row+' · Место '+i.n+(i.vip?' VIP':'')
-}
-const mine=()=>f.doc(db,'tickets',auth.currentUser.uid)
-const rates='Все места, включая VIP, бесплатные'
 const back='<a class="back" href="./#schedule">← К расписанию</a>'
-const promo=(screen,parent=main)=>displayBanner(db,screen,parent)
-function home(){
- main.innerHTML=`<section id="schedule-grid"></section>${venue}
- <section class="partners"><h3>Спонсоры показа</h3><div>
- <b>Vic Банк</b><b>OpenAI</b><b>Matthew Cinema</b><b>Красное &amp; Белое</b><b>ТБанк</b><b>Anthropic</b>
- </div></section>`
- schedule(db,auth,venue,promo)
-}
-function map(){
- if(busy.has(selected))selected=0
- main.innerHTML=back+`<h1>Выбор места</h1><h3>${film}</h3><p>${info()}<br>${rates}</p>
- ${venue}<div class="grid"><div><div class="panel"><div class="map"><div class="screen">ЭКРАН</div><div class="exit">← Выход</div><div class="vip"><span>VIP</span></div>
- ${seats.map(i=>`<button class="seat" aria-label="${label(i.n)}" data-n="${i.n}" style="left:${i.x}%;top:${i.y}%" ${busy.has(i.n)?'disabled':''}>${i.n}</button>`).join('')}</div>
- <div class="legend"><span>Свободно</span><span>Занято</span><span>Выбрано</span></div></div>
- <div class="row summary" aria-live="polite"></div><p>Один билет на подтверждённый адрес почты.</p></div>
- <aside><a href="assets/hall.png" target="_blank"><img src="assets/hall.png" alt="План зала">Открыть план зала ↗</a></aside></div>`
- function update(){
-   sessionStorage[f.seatKey]=selected
-   document.querySelectorAll('.seat').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===selected))
-   $('.summary').innerHTML=selected?`<b>${label(selected)}<br>Бесплатно</b><a class="primary" href="#pay">Оформить →</a>`:busy.size===8?'Все билеты проданы':'Выберите одно место'
- }
- document.querySelectorAll('.seat').forEach(b=>b.onclick=()=>{selected=selected===+b.dataset.n?0:+b.dataset.n;update()})
- update()
- promo('seats',$('aside'))
-}
 function login(){
- const user=auth.currentUser
+ const user=auth.currentUser?.isAnonymous?null:auth.currentUser
  main.innerHTML=back+(user?`<form><h2>Подтвердите почту</h2><p>Откройте ссылку из письма и вернитесь сюда. Проверьте также папку «Спам».</p>
  <button class="primary" id="check">Я подтвердил почту</button><output></output><button type="button" id="again">Отправить письмо ещё раз</button></form>`:
  `<form><h2>Вход по почте</h2><label>Электронная почта<input type="email" required autocomplete="email"></label>
@@ -81,15 +47,76 @@ function login(){
      }else{
        const args=[auth,$('input').value.trim(),$('input[type=password]').value]
        if(e.submitter.id==='new'){
-         await f.createUserWithEmailAndPassword(...args)
-         try{await send();render()}catch{render();$('output').textContent='Письмо не отправлено. Повторите отправку.'}
+         document.body.dataset.registering='1'
+         try{await f.createUserWithEmailAndPassword(...args)}
+         catch(e){delete document.body.dataset.registering;throw e}
+         try{await send()}catch{$('output').textContent='Письмо не отправлено. Повторите отправку.'}
+         location.reload()
          return
        }
        await f.signInWithEmailAndPassword(...args)
      }
-     render()
+     location.reload()
    })
  }
+}
+let access
+try{access=await enter(db,auth)}
+catch{restricted(true)}
+if(access===null){
+ if(document.body.id==='admin'&&!auth.currentUser?.emailVerified){
+   login()
+   document.querySelector('#new')?.remove()
+   document.querySelector('#logout').hidden=!auth.currentUser?.email
+   document.querySelector('#logout').onclick=async()=>{await f.signOut(auth);location.reload()}
+ }else{
+   restricted(false)
+   if(auth.currentUser?.email){
+     document.querySelector('#logout').hidden=false
+     document.querySelector('#logout').onclick=async()=>{await f.signOut(auth);location.reload()}
+   }
+ }
+}
+if(access){
+document.body.classList.remove('locked')
+Object.assign(f.original,{date:access.date,time:access.time,title:access.title})
+setPaymentLink(access.link)
+const address=f.escapeTitle(access.address)
+const venue=`<div class="venue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>${address}</div>`
+const showRef=f.screening(db,f.filmId)
+let show={...f.original}, busy=new Set(), ready=false, selected=Number(sessionStorage[f.seatKey]), page=0
+const info=()=>new Date(show.date+'T12:00').toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'})+' · '+show.time+' · '+hall
+const label=n=>{
+ const i=seats.find(s=>s.n===+n)
+ return 'Ряд '+i.row+' · Место '+i.n+(i.vip?' VIP':'')
+}
+const mine=()=>f.doc(db,'tickets',auth.currentUser.uid)
+const rates='Все места, включая VIP, бесплатные'
+
+const promo=(screen,parent=main)=>displayBanner(db,screen,parent)
+function home(){
+ main.innerHTML=`<section id="schedule-grid"></section>${venue}
+ <section class="partners"><h3>Спонсоры показа</h3><div>
+ <b>Vic Банк</b><b>OpenAI</b><b>Matthew Cinema</b><b>Красное &amp; Белое</b><b>ТБанк</b><b>Anthropic</b>
+ </div></section>`
+ schedule(db,auth,venue,promo)
+}
+function map(){
+ if(busy.has(selected))selected=0
+ main.innerHTML=back+`<h1>Выбор места</h1><h3>${film}</h3><p>${info()}<br>${rates}</p>
+ ${venue}<div class="grid"><div><div class="panel"><div class="map"><div class="screen">ЭКРАН</div><div class="exit">← Выход</div><div class="vip"><span>VIP</span></div>
+ ${seats.map(i=>`<button class="seat" aria-label="${label(i.n)}" data-n="${i.n}" style="left:${i.x}%;top:${i.y}%" ${busy.has(i.n)?'disabled':''}>${i.n}</button>`).join('')}</div>
+ <div class="legend"><span>Свободно</span><span>Занято</span><span>Выбрано</span></div></div>
+ <div class="row summary" aria-live="polite"></div><p>Один билет на подтверждённый адрес почты.</p></div>
+ <aside><a href="assets/hall.png" target="_blank"><img src="assets/hall.png" alt="План зала">Открыть план зала ↗</a></aside></div>`
+ function update(){
+   sessionStorage[f.seatKey]=selected
+   document.querySelectorAll('.seat').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===selected))
+   $('.summary').innerHTML=selected?`<b>${label(selected)}<br>Бесплатно</b><a class="primary" href="#pay">Оформить →</a>`:busy.size===8?'Все билеты проданы':'Выберите одно место'
+ }
+ document.querySelectorAll('.seat').forEach(b=>b.onclick=()=>{selected=selected===+b.dataset.n?0:+b.dataset.n;update()})
+ update()
+ promo('seats',$('aside'))
 }
 function ticket(t,duplicate=false){
  if(!t){main.innerHTML=back+'<h1>Билеты</h1><p>У вас нет билета на фильм «'+film+'».</p>';return promo('tickets')}
@@ -142,7 +169,7 @@ async function render(){
  const current=++page
  closeSchedule();closeBanners();stopControl();closeBar();closeFilm();watchPayment(db,auth)
  const id=document.body.id,hash=location.hash
- $('#logout').hidden=!auth.currentUser
+ $('#logout').hidden=!auth.currentUser?.email
  if(id==='index'&&hash==='#reviews'&&!auth.currentUser?.emailVerified)return login()
  if(id==='index'&&!['#pay','#seats'].includes(hash))return home()
  if(id==='index'&&(!show.active||show.closed)){
@@ -161,7 +188,7 @@ async function render(){
  try{
    if(id==='admin'){
      await f.getDoc(f.doc(db,'private/admin'))
-     if(current===page){if(hash==='#films')await manageFilms(db);else if(hash==='#banners')bannerAdmin(db);else if(hash==='#bar')shop(db,auth,true);else {control(db,show,showRef,label);filmAdmin(db);f.addChooser(db,auth,'admin',main.querySelector('form'))}}
+     if(current===page){if(hash==='#invite')await invitations(db);else if(hash==='#films')await manageFilms(db);else if(hash==='#banners')bannerAdmin(db);else if(hash==='#bar')shop(db,auth,true);else {control(db,show,showRef,label);filmAdmin(db);f.addChooser(db,auth,'admin',main.querySelector('form'))}}
    }else{
      const t=(await f.getDoc(mine())).data()
      if(current!==page)return
@@ -213,3 +240,5 @@ f.onSnapshot(f.collection(db,'sold'),snap=>{
  ready=true
  refresh()
 })
+
+}

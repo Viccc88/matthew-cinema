@@ -297,3 +297,9 @@ textarea{width:100%;color:white;background:#141517;font:inherit;border:1px solid
  .session-item{padding:12px}
  .session-item .row{gap:5px}
 }
+
+.locked nav>a:not(.brand),.locked footer a{display:none}
+.gate{max-width:620px;margin:12vh auto 0;text-align:center;padding:clamp(20px,5vw,56px)}
+.gate h1{font-size:clamp(24px,5vw,38px);margin:0}
+.gate p{line-height:1.6;margin:20px auto 28px;max-width:380px}
+.gate .back{margin:0}

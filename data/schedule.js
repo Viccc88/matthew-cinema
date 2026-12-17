@@ -1,1 +1,1 @@
-export const premiere = {date:'2027-01-03',time:'13:00',price:0}
+// Расписание хранится в Firebase и редактируется через admin.html#films.
