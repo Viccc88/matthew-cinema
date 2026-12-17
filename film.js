@@ -1,13 +1,15 @@
-import * as f from './cinema.js'
+import * as raw from './assets/services.js'
+import * as f from './cinema.js?v=sessions'
 const fallback='assets/poster.svg'
 const observers=[]
 export function closeFilm(){observers.splice(0).forEach(stop=>stop())}
-function watchPoster(db,preview,active){
- observers.push(f.onSnapshot(f.doc(db,'public/poster'),s=>{
+function watchPoster(db,preview,active,id=f.sharedId){
+ observers.push(f.onSnapshot(raw.doc(db,id?'films/'+id+'/public/poster':'public/poster'),s=>{
    if(active())preview.src=s.data()?.image||fallback
  },()=>{if(active())preview.src=fallback}))
 }
-function reviews(root,db,user,admin){
+function reviews(root,db,user,admin,id=f.sharedId){
+ const path=id?'films/'+id+'/reviews':'reviews'
  root.innerHTML=`<div class="row"><h2>Рецензии зрителей</h2><strong class="rating"></strong></div>
  ${admin?'':user?`<details class="composer"><summary>Написать рецензию</summary>
  <form><label>Имя или псевдоним<input name="author" required maxlength="36" placeholder="Как вас подписать?"></label>
@@ -30,7 +32,7 @@ function reviews(root,db,user,admin){
      if(!review.name||!review.body){out.textContent='Заполните имя и текст рецензии.';return}
      form.querySelector('button').disabled=true
      try{
-       await f.setDoc(f.doc(db,'reviews',user.uid),review)
+       await f.setDoc(raw.doc(db,path,user.uid),review)
        dirty=false
        q('details').open=false
        out.textContent='Рецензия опубликована.'
@@ -38,7 +40,7 @@ function reviews(root,db,user,admin){
      finally{form.querySelector('button').disabled=false}
    }
  }
- observers.push(f.onSnapshot(f.collection(db,'reviews'),snap=>{
+ observers.push(f.onSnapshot(raw.collection(db,path),snap=>{
    const docs=snap.docs
    const avg=docs.reduce((v,d)=>v+d.data().rating,0)/docs.length
    q('.rating').textContent=docs.length?'★ '+avg.toLocaleString('ru',{minimumFractionDigits:1,maximumFractionDigits:1})+' / 5 · '+docs.length:''
@@ -81,14 +83,17 @@ function reviews(root,db,user,admin){
    }
  },()=>{list.textContent='Не удалось загрузить рецензии.'}))
 }
-export function filmPage(db,auth){
- watchPoster(db,document.querySelector('.poster'),()=>true)
- const root=document.querySelector('#reviews')
+export function filmPage(db,auth,row,id,session,focus){
+ watchPoster(db,row.querySelector('.poster'),()=>true,id)
+ const details=row.querySelector('.film-reviews'),root=details.querySelector('div')
  const user=auth.currentUser
- reviews(root,db,user?.emailVerified?user:null,false)
- if(location.hash==='#reviews'){
+ reviews(root,db,user?.emailVerified?user:null,false,id)
+ const link=root.querySelector('a')
+ if(link)link.href=f.url('./#reviews',session)
+ if(focus){
+   details.open=true
    root.querySelector('details').open=true
-   root.scrollIntoView()
+   details.scrollIntoView()
  }
 }
 export async function encode(file){

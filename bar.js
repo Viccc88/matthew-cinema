@@ -1,4 +1,4 @@
-import * as f from './cinema.js'
+import * as f from './cinema.js?v=sessions'
 const link='https://t.tb.ru/pm_short/9YInQd1GIRI'
 const states={pending:'Ожидает оплаты',review:'На проверке',paid:'Оплачен',issued:'Выдан'}
 const money=n=>n.toLocaleString('ru-RU')+' ₽'

@@ -1,11 +1,12 @@
-import {displayBanner,bannerAdmin,closeBanners} from './banners.js?v=movies'
-import {manageFilms} from './movies.js'
-import {filmPage,filmAdmin,closeFilm} from './film.js?v=movies'
+import {schedule,closeSchedule} from './schedule.js'
+import {displayBanner,bannerAdmin,closeBanners} from './banners.js?v=sessions'
+import {manageFilms} from './movies.js?v=sessions'
+import {filmPage,filmAdmin,closeFilm} from './film.js?v=sessions'
 import {seats,hall} from './data/hall.js'
 import config from './data/cloud.js'
-import * as f from './cinema.js'
-import {control,stopControl} from './control.js?v=movies'
-import {shop,closeBar,watchPayment,ticketStatus,payment} from './bar.js?v=movies'
+import * as f from './cinema.js?v=sessions'
+import {control,stopControl} from './control.js?v=sessions'
+import {shop,closeBar,watchPayment,ticketStatus,payment} from './bar.js?v=sessions'
 const $=q=>document.querySelector(q), main=$('main')
 let film
 const address='Геологоразведчиков, 44А, офис 150'
@@ -24,25 +25,11 @@ const rates='Все места, включая VIP, бесплатные'
 const back='<a class="back" href="./#schedule">← К расписанию</a>'
 const promo=(screen,parent=main)=>displayBanner(db,screen,parent)
 function home(){
- if(!show.active){
-   main.innerHTML='<h1>Расписание сеансов</h1><div id="catalog"></div>'
-   f.chooser(db,auth,$('#catalog'),'home')
-   return
- }
- let d=new Date(show.date+'T12:00')
- main.innerHTML=`<h1 id="schedule">Расписание сеансов</h1>
- <div class="day"><b>${d.toLocaleDateString('ru',{weekday:'long'})}</b>${d.toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'})}</div>
- <section class="movie"><img class="poster" src="assets/poster.svg" alt="Постер фильма"><div><span class="tag">Премьера</span><h2>${film}</h2>
- <button class="show" aria-label="Выбрать сеанс ${show.time}"><b>${show.time}</b>Бесплатно<span>${hall}</span><span>→</span></button>
- <small>${rates}</small><br>
- <small id="free">${ready?'Свободно мест — '+(8-busy.size)+' из 8':'Один сеанс'}</small>${venue}</div></section>
+ main.innerHTML=`<section id="schedule-grid"></section>${venue}
  <section class="partners"><h3>Спонсоры показа</h3><div>
  <b>Vic Банк</b><b>OpenAI</b><b>Matthew Cinema</b><b>Красное &amp; Белое</b><b>ТБанк</b><b>Anthropic</b>
- </div></section><section id="reviews"></section>`
- f.addChooser(db,auth,'home',$('.day'))
- filmPage(db,auth)
- promo('home')
- $('.show').onclick=()=>location.hash='seats'
+ </div></section>`
+ schedule(db,auth,venue,promo)
 }
 function map(){
  if(busy.has(selected))selected=0
@@ -132,7 +119,7 @@ function pay(){
        if(previous.exists())return previous.data()
        if((await tx.get(ref)).exists())throw Error('Место уже куплено.')
        const now=(await tx.get(showRef)).data()||f.original
-       if(now.active===false||original!==info()||now.date!==show.date||now.time!==show.time)throw Error('Сеанс перенесён.')
+       if(now.active===false||now.closed||original!==info()||now.date!==show.date||now.time!==show.time)throw Error('Сеанс перенесён.')
        tx.set(owner,{seat,code,used:false,email:auth.currentUser.email,price:0})
        tx.set(ref,{taken:true})
      })
@@ -140,6 +127,7 @@ function pay(){
      if(existing)return ticket(existing,true)
      location.replace(f.url('tickets.html#booked'))
    }catch(err){
+     if(show.closed||!show.active)return render()
      if(busy.has(selected)){
        location.replace('#seats')
        alert('Это место уже купили. Выберите другое.')
@@ -152,12 +140,15 @@ function pay(){
 }
 async function render(){
  const current=++page
- closeBanners();stopControl();closeBar();closeFilm();watchPayment(db,auth)
+ closeSchedule();closeBanners();stopControl();closeBar();closeFilm();watchPayment(db,auth)
  const id=document.body.id,hash=location.hash
  $('#logout').hidden=!auth.currentUser
  if(id==='index'&&hash==='#reviews'&&!auth.currentUser?.emailVerified)return login()
  if(id==='index'&&!['#pay','#seats'].includes(hash))return home()
- if(id==='index'&&!show.active)return home()
+ if(id==='index'&&(!show.active||show.closed)){
+   main.innerHTML=back+'<h1>Продажи закрыты</h1><p>'+film+' · '+info()+'</p><a class="primary" href="'+f.url('tickets.html')+'">Мои билеты</a>'
+   return
+ }
  if(id==='index'&&hash==='#seats')return map()
  if(id==='bar'){shop(db,auth,false);f.addChooser(db,auth,'bar',$('#basket'));return promo('bar')}
  if(id==='vic'&&new URLSearchParams(location.search).has('ticket')){
@@ -182,8 +173,9 @@ async function render(){
 $('#logout').onclick=async()=>{await f.signOut(auth);location.href='./'}
 window.onhashchange=()=>{scrollTo(0,0);render()}
 window.onpageshow=e=>{if(e.persisted)location.reload()}
-window.onpagehide=()=>{closeBanners();stopControl();closeBar();closeFilm()}
+window.onpagehide=()=>{closeSchedule();closeBanners();stopControl();closeBar();closeFilm()}
 function refresh(){
+ if($('#schedule-grid'))return
  if($('#free')){$('#free').textContent='Свободно мест — '+(8-busy.size)+' из 8';return}
  if(location.hash==='#reviews')return
  if(document.body.id==='index'&&location.hash!=='#pay')render()
@@ -200,13 +192,21 @@ if(!initial||(f.filmId&&!initial.exists())){
  main.innerHTML=back+'<p>Сеанс недоступен. Проверьте подключение или выберите другой фильм.</p>'
  throw Error('Screening unavailable')
 }
-applyShow(initial.data()||f.original)
+const base=initial.data()||f.original
+f.setShared(base.parent??f.filmId)
+let sharedTitle
+if(base.parent!==undefined){
+ const parent=await f.getDoc(f.screening(db,base.parent))
+ sharedTitle=parent.data()?.title||f.original.title
+}
+applyShow({...base,title:sharedTitle||base.title||f.original.title})
 render()
 f.onSnapshot(showRef,s=>{
  if(!s.exists())return
- const changed=['date','time','title','active'].some(k=>k in s.data()&&show[k]!==s.data()[k])
- applyShow(s.data())
- if(document.body.id!=='bar'&&changed&&!$('form')&&!$('#aura:disabled')&&!$('main h1:only-child'))render()
+ const changed=['date','time','active','closed'].some(k=>k in s.data()&&show[k]!==s.data()[k])||(!sharedTitle&&s.data().title&&show.title!==s.data().title)
+ applyShow({...s.data(),title:sharedTitle||s.data().title||f.original.title})
+ if(document.body.id==='index'&&changed&&!$('#schedule-grid')&&!$('#aura:disabled')&&(!show.active||show.closed||!$('form')))render()
+ if(document.body.id==='tickets'&&changed&&!$('form'))render()
 })
 f.onSnapshot(f.collection(db,'sold'),snap=>{
  busy=new Set(snap.docs.map(d=>+d.id))

@@ -11,7 +11,10 @@ export function url(path,id=filmId){
  return base+(base.includes('?')?'&':'?')+'film='+id+(hash?'#'+hash:'')
 }
 // Preserve original booking paths. Additional films use independent subcollections.
+export let sharedId=filmId
+export function setShared(id){sharedId=id}
 function scope(path){
+ if(path==='reviews'||path==='public/poster')return sharedId?'films/'+sharedId+'/'+path:path
  return filmId&&['tickets','sold','reviews','public/poster','private/barPayment'].includes(path)?'films/'+filmId+'/'+path:path
 }
 export const doc=(db,path,...rest)=>api.doc(db,scope(path),...rest)
@@ -21,7 +24,13 @@ export const escapeTitle=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').rep
 export const describe=s=>s.title+' · '+new Date(s.date+'T12:00').toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'})+' · '+s.time
 export async function allFilms(db){
  const [first,others]=await Promise.all([api.getDoc(screening(db,'')),api.getDocs(api.collection(db,'films'))])
- return [{...original,...first.data(),id:''},...others.docs.map(d=>({...d.data(),id:d.id}))].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))
+ return combine(first,others)
+}
+export function combine(first,others){
+ const rows=[{...original,...first.data(),id:''},...others.docs.map(d=>({...d.data(),id:d.id}))].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))
+ const titles=new Map(rows.map(m=>[m.id,m.title]))
+ for(const row of rows)row.title=titles.get(row.parent??row.id)||row.title
+ return rows
 }
 export async function chooser(db,auth,target,kind){
  try{

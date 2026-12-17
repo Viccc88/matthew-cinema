@@ -237,3 +237,63 @@ textarea{width:100%;color:white;background:#141517;font:inherit;border:1px solid
 .movie h2,.scan-title,h3{overflow-wrap:anywhere}
 .scan-title{color:#fff;font-weight:700}
 @media print{.film-picker{display:none}}
+.date-head,.date-row,.date-strip,.session-card header{display:flex;align-items:center}
+.date-head{justify-content:space-between;margin-bottom:22px}
+.date-head h1{margin:0;font-size:clamp(23px,2.1vw,30px)}
+.calendar{position:relative;display:grid;place-items:center;width:40px;height:40px;flex-shrink:0}
+.calendar input{opacity:0;position:absolute;inset:0;padding:0;margin:0;height:100%;cursor:pointer}
+.calendar:focus-within{outline:2px solid white}
+.date-row{gap:8px;position:relative}
+.date-strip{gap:12px;overflow:auto;scrollbar-width:none;flex:1}
+.date-strip .day{background:#28282b;color:#fff;text-align:left;padding:11px 14px;min-width:145px;font-size:15px;flex:none}
+.date-strip .day span{font-size:13px;font-weight:500;opacity:.85}
+.date-strip .day[aria-pressed=true]{background:#eee;color:#171719}
+.date-row>button{flex:none;border:1px solid #777;border-radius:8px;width:34px;height:40px;font-size:20px}
+.date-row>button[hidden]{display:none}
+.lineup{margin:34px 0}
+.movie.listing{margin:38px 0 0;gap:24px;align-items:flex-start}
+.listing .poster{width:clamp(175px,17vw,235px);flex:none}
+.times-content{flex:1;min-width:0}
+.listing .times-content h2{max-width:none;text-wrap:pretty;font-size:clamp(20px,1.8vw,26px);margin:4px 0 9px}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:9px;margin:22px 0;max-width:980px}
+.times .show{margin:0;gap:4px 10px;padding:10px 12px;line-height:1.3;border-radius:9px;text-align:left;align-items:center}
+.times .show b{font-size:21px}
+.times .show span{font-size:12px;font-weight:500}
+.times .show small{font-size:12px;color:white;grid-column:1/-1;font-weight:500}
+.times .show:disabled{background:#36363b;opacity:1;color:#c1c1c7}
+.times .show:disabled small{color:#d7d7da}
+.film-reviews>summary{color:#dbdbde;font-size:14px}
+.film-reviews[open]>div{margin-top:16px}
+.film-reviews h2{display:none}
+.listing .promo-home{align-self:flex-start;width:clamp(142px,14vw,200px)}
+.session-card{border:1px solid var(--line);border-radius:16px;background:#1e1f22;margin-bottom:24px;overflow:hidden}
+.session-card header{padding:18px;gap:18px;background:#242529;overflow-wrap:anywhere}
+.session-card header img{width:90px;aspect-ratio:2/3;object-fit:contain;flex:none}
+.session-card header h3{margin:0 0 12px}
+.session-card header a{display:block;color:#ccc;margin-top:12px;font-size:13px}
+.session-card header button{font-size:14px;padding:10px 14px}
+.session-item{padding:18px;border-bottom:1px solid var(--line)}
+.session-item .actions{align-items:center}
+.session-item .sales{background:#49252a;color:#ffb5b5}
+.session-item a{font-size:13px}
+@media(max-width:999px){
+ .listing .promo-home{justify-self:center;width:170px}
+}
+@media(max-width:680px){
+ .movie.listing,.movie.listing:has(.promos){display:grid;grid-template-columns:30% minmax(0,1fr);gap:14px;margin-top:26px}
+ .listing .poster{width:100%;grid-row:1/3}
+ .listing .times-content{display:contents}
+ .listing .times-content h2{grid-column:2;align-self:end;margin:0}
+ .listing .times-content>small{grid-column:2}
+ .times,.film-reviews{grid-column:1/-1;margin:0}
+ .times{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+ .date-strip{gap:8px}
+ .date-strip .day{min-width:125px;font-size:13px;padding:10px}
+ .date-strip .day span{font-size:12px}
+ .date-row>button{width:26px}
+ .listing .promo-home{margin:6px auto 0}
+ .session-card header{gap:12px;padding:12px}
+ .session-card header img{width:65px}
+ .session-item{padding:12px}
+ .session-item .row{gap:5px}
+}

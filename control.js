@@ -1,5 +1,5 @@
-import {adminOrder,summary} from './bar.js?v=movies'
-import * as f from './cinema.js'
+import {adminOrder,summary} from './bar.js?v=sessions'
+import * as f from './cinema.js?v=sessions'
 let stream,timer,epoch=0
 let unsubscribe
 export function stopControl(){
@@ -16,7 +16,7 @@ export function stopCamera(){
 export function control(db,show,ref,label){
  const $=q=>document.querySelector(q)
  $('main').innerHTML=`<h1>Управление кинотеатром</h1>
- <div class="admin-links"><a class="primary" href="admin.html#films">Фильмы →</a><a class="primary" href="#bar">Товары и фото кинобара →</a><a class="primary" href="#banners">Рекламные баннеры →</a></div><form><h3>Перенести премьеру</h3><label>Дата<input type="date" required></label><label>Время<input type="time" required></label>
+ <div class="admin-links"><a class="primary" href="admin.html#films">Фильмы и сеансы →</a><a class="primary" href="#bar">Товары и фото кинобара →</a><a class="primary" href="#banners">Рекламные баннеры →</a></div><form><h3>Перенести сеанс</h3><label>Дата<input type="date" required></label><label>Время<input type="time" required></label>
  <p>Изменения появятся и в уже купленных билетах.</p><button class="primary">Сохранить</button><output></output></form>
  <details id="film-tools" class="panel"><summary>Постер и рецензии</summary></details>
  <section class="panel"><h2>Проверка билетов</h2><p class="scan-title"></p>
