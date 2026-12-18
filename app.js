@@ -97,7 +97,7 @@ const promo=(screen,parent=main)=>displayBanner(db,screen,parent)
 function home(){
  main.innerHTML=`<section id="schedule-grid"></section>${venue}
  <section class="partners"><h3>Спонсоры показа</h3><div>
- <b><img class="vic-brand" src="assets/vic.png" alt="Vic Банк"></b>
+ <b><img class="vic-brand" src="assets/vic-brand.svg" alt="Vic Банк"></b>
  <b><img src="assets/openai.svg" alt="">OpenAI</b>
  <b><img src="assets/favicon.svg" alt=""><span>Matthew Cinema</span></b>
  <b><img src="assets/kb.ico" alt=""><span>Красное &amp; Белое</span></b>
