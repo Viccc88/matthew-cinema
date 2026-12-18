@@ -16,23 +16,59 @@ auth.languageCode='ru'
 const back='<a class="back" href="./#schedule">← К расписанию</a>'
 function login(){
  const user=auth.currentUser?.isAnonymous?null:auth.currentUser
- main.innerHTML=back+(user?`<form><h2>Подтвердите почту</h2><p>Откройте ссылку из письма и вернитесь сюда. Проверьте также папку «Спам».</p>
- <button class="primary" id="check">Я подтвердил почту</button><output></output><button type="button" id="again">Отправить письмо ещё раз</button></form>`:
+ main.innerHTML=back+(user?`<form><h2>Подтвердите почту</h2><p>Откройте письмо для <strong style="overflow-wrap:anywhere"></strong>, перейдите по ссылке и вернитесь сюда. Если письма нет, проверьте адрес и папку «Спам».</p>
+ <button class="primary" id="check">Я подтвердил почту</button><output role="status"></output><button type="button" id="again">Отправить письмо ещё раз</button></form>`:
  `<form><h2>Вход по почте</h2><label>Электронная почта<input type="email" required autocomplete="email"></label>
  <label>Пароль<input type="password" minlength="6" required autocomplete="current-password" placeholder="Минимум 6 символов"></label>
  <div class="row"><button class="primary">Войти</button><button id="new">Регистрация</button></div><output></output><button type="button" id="reset">Забыли пароль?</button></form>`)
- const out=$('output')
+ const out=$('form output')
+ const statusKey=uid=>'mc-verify-'+uid
+ const messages={
+   accepted:'Сервис принял запрос на отправку. Доставка может занять несколько минут.',
+   'auth/too-many-requests':'Слишком много попыток. Попробуйте позже.',
+   'auth/quota-exceeded':'Исчерпан лимит отправки писем. Попробуйте позже.',
+   'auth/network-request-failed':'Не удалось проверить отправку. Проверьте интернет и повторите попытку.',
+   failed:'Сервис не подтвердил отправку. Попробуйте ещё раз позже.'
+ }
+ function showStatus(){
+   const status=JSON.parse(sessionStorage.getItem(statusKey(user.uid))||'null')
+   if(!status)return
+   out.textContent=messages[status.code]||messages.failed
+   out.classList.toggle('good',status.code==='accepted')
+   const button=$('#again')
+   function countdown(){
+     if(!button.isConnected)return
+     const left=Math.ceil((status.until-Date.now())/1000)
+     button.disabled=left>0
+     button.textContent=left>0?'Повторить через '+left+' с':'Отправить письмо ещё раз'
+     if(left>0)setTimeout(countdown,1000)
+   }
+   countdown()
+ }
  let working=false
  async function run(action){
    if(working)return
    working=true
+   out.classList.remove('good')
    out.textContent='Подождите…'
    try{await action()}catch(e){
      out.textContent=({'auth/email-already-in-use':'Этот адрес уже зарегистрирован. Войдите с паролем.','auth/invalid-credential':'Проверьте почту и пароль.','auth/too-many-requests':'Слишком много попыток. Попробуйте позже.','auth/network-request-failed':'Нет связи с сервисом входа.'})[e.code]||'Не удалось выполнить запрос. '+e.code
    }finally{working=false}
  }
- async function send(){await f.sendEmailVerification(auth.currentUser);out.textContent='Письмо отправлено.'}
- if(user)$('#again').onclick=()=>run(send)
+ async function send(){
+   const target=auth.currentUser
+   let code='accepted'
+   try{await f.sendEmailVerification(target)}
+   catch(e){code=e.code||'failed'}
+   const wait=code==='accepted'||code==='auth/too-many-requests'?60000:0
+   sessionStorage.setItem(statusKey(target.uid),JSON.stringify({code,until:Date.now()+wait}))
+   if(user)showStatus()
+ }
+ if(user){
+   $('form strong').textContent=user.email
+   showStatus()
+   $('#again').onclick=()=>run(send)
+ }
  else $('#reset').onclick=()=>run(async()=>{
    await f.sendPasswordResetEmail(auth,$('input').value.trim())
    out.textContent='Если адрес зарегистрирован, на него придёт письмо.'
@@ -44,13 +80,14 @@ function login(){
        await user.reload()
        if(!user.emailVerified){out.textContent='Почта ещё не подтверждена.';return}
        await user.getIdToken(true)
+       sessionStorage.removeItem(statusKey(user.uid))
      }else{
        const args=[auth,$('input').value.trim(),$('input[type=password]').value]
        if(e.submitter.id==='new'){
          document.body.dataset.registering='1'
          try{await f.createUserWithEmailAndPassword(...args)}
          catch(e){delete document.body.dataset.registering;throw e}
-         try{await send()}catch{$('output').textContent='Письмо не отправлено. Повторите отправку.'}
+         await send()
          location.reload()
          return
        }
