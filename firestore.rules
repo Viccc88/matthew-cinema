@@ -60,11 +60,34 @@ service cloud.firestore {
       m.get('active',true) is bool && m.get('closed',false) is bool && m.get('parent','') is string &&
       m.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && m.time.matches('[0-9]{2}:[0-9]{2}');
   }
+  // A random guest ticket key grants access to one ticket and its screening time only.
+  function guestExists(session,key) {
+    return key.matches('guest_[a-f0-9]{32}') && (session=='main'
+      ? get(/databases/$(database)/documents/tickets/$(key)).data.guest == true
+      : get(/databases/$(database)/documents/films/$(session)/tickets/$(key)).data.guest == true);
+  }
+  match /guestViews/{viewer}/sessions/{session} {
+    allow create,update: if request.auth!=null && request.auth.uid==viewer &&
+      request.resource.data.keys().hasOnly(['key']) &&
+      guestExists(session,request.resource.data.key);
+  }
+  function guestView(session) {
+    return request.auth!=null && exists(/databases/$(database)/documents/guestViews/$(request.auth.uid)/sessions/$(session)) && guestExists(session,
+      get(/databases/$(database)/documents/guestViews/$(request.auth.uid)/sessions/$(session)).data.key);
+  }
+  function guestTicket(key) {
+    let t=request.resource.data;
+    return admin() && key.matches('guest_[a-f0-9]{32}') &&
+      t.keys().hasOnly(['guest','code','seat','used','price','date','time','title','address']) &&
+      t.guest==true && t.used==false && t.price==0 && t.seat.matches('[1-8]') && t.code.matches('[a-f0-9]{32}');
+  }
   match /public/show {
     allow read: if allowed();
+    allow get: if guestView('main');
     allow create,update: if admin() && validFilm(request.resource.data);
   }
   match /sold/{seat} {
+    allow create: if admin() && seat.matches('[1-8]') && request.resource.data == {'taken':true};
     allow read: if allowed();
     allow delete: if admin();
     allow create: if member() && seat.matches('[1-8]') &&
@@ -84,6 +107,10 @@ service cloud.firestore {
     }
   }
   match /tickets/{uid} {
+    allow get: if uid.matches('guest_[a-f0-9]{32}') && resource.data.guest==true;
+    allow create: if guestTicket(uid) &&
+      !exists(/databases/$(database)/documents/sold/$(request.resource.data.seat)) &&
+      getAfter(/databases/$(database)/documents/sold/$(request.resource.data.seat)).data.taken==true;
     allow get: if member() && (request.auth.uid == uid || admin());
     allow list: if admin();
     allow delete: if admin() && (resource.data.get('bar',null)==null || resource.data.bar.status=='issued') &&
@@ -133,6 +160,7 @@ service cloud.firestore {
   }
   match /films/{movie} {
     allow read: if allowed();
+    allow get: if guestView(movie);
     allow create,update: if admin() && movie.matches('[a-f0-9-]{36}') &&
       request.resource.data.keys().hasAll(['title','active']) && validFilm(request.resource.data);
     match /private/barPayment {
@@ -155,6 +183,7 @@ service cloud.firestore {
       }
     }
     match /sold/{seat} {
+      allow create: if admin() && seat.matches('[1-8]') && request.resource.data == {'taken':true};
       allow read: if allowed();
       allow delete: if admin();
       allow create: if member() && seat.matches('[1-8]') &&
@@ -163,6 +192,10 @@ service cloud.firestore {
         getAfter(/databases/$(database)/documents/films/$(movie)/tickets/$(request.auth.uid)).data.seat == seat;
     }
     match /tickets/{uid} {
+      allow get: if uid.matches('guest_[a-f0-9]{32}') && resource.data.guest==true;
+      allow create: if guestTicket(uid) &&
+        !exists(/databases/$(database)/documents/films/$(movie)/sold/$(request.resource.data.seat)) &&
+        getAfter(/databases/$(database)/documents/films/$(movie)/sold/$(request.resource.data.seat)).data.taken==true;
       allow get: if member() && (request.auth.uid == uid || admin());
       allow list: if admin();
       allow delete: if admin() && (resource.data.get('bar',null)==null || resource.data.bar.status=='issued') &&

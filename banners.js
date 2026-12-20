@@ -5,8 +5,8 @@ const original={birthday:'День рождения под ключ',ricco:'Mr. 
 const defaults=Object.fromEntries(Object.entries(original).map(([id,title])=>[id,{title,active:true,pages:Object.keys(pages)}]))
 const directory=db=>f.doc(db,'public/banners')
 const picture=(db,id)=>f.doc(db,'bannerImages',id)
-const read=s=>s.data()?.entries??defaults
-const local=id=>Object.hasOwn(original,id)
+export const read=s=>s.data()?.entries??defaults
+export const local=id=>Object.hasOwn(original,id)
 let stop,stopPhoto,lastScreen,chosen,dismissed
 export function closeBanners(){
  stop?.();stopPhoto?.()
@@ -61,7 +61,7 @@ export function bannerAdmin(db){
  const root=document.querySelector('main')
  root.innerHTML=`<a href="admin.html" class="back">← Управление кинотеатром</a>
  <h1>Рекламные баннеры</h1>
- <p>На каждой странице показывается один из включённых баннеров.</p>
+ <p>Баннеры для главной попадают в верхнюю ленту. В боковом блоке показывается один из них.</p>
  <div class="banner-layout"><form id="banner-editor">
  <h3>Новый баннер</h3>
  <label>Название<input name="titleText" maxlength="80" required placeholder="Например, акция кинобара"></label>

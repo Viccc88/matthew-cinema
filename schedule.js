@@ -1,6 +1,7 @@
+import {reel} from './reel.js'
 import * as f from './cinema.js?v=invite'
 import {filmPage,closeFilm} from './film.js?v=invite'
-import {closeBanners} from './banners.js?v=invite'
+import {closeBanners} from './banners.js?v=guest'
 import {collection,doc} from './assets/services.js?v=invite'
 const stops=[],live=[]
 export function closeSchedule(){
@@ -15,7 +16,9 @@ function localDay(offset){
 }
 export function schedule(db,auth,venue,promo){
  const root=document.querySelector('#schedule-grid')
- root.innerHTML=`<div class="date-head"><h1 id="schedule">Расписание сеансов</h1>
+ let stopReel
+ stops.push(()=>stopReel?.())
+ root.innerHTML=`<section class="reel" aria-label="Афиша и реклама"></section><div class="date-head"><h1 id="schedule">Расписание сеансов</h1>
  <label class="calendar" title="Выбрать дату"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18"/></svg><input aria-label="Выбрать дату" type="date"></label></div>
  <div class="date-row"><button aria-label="Предыдущие даты">←</button><div class="date-strip"></div><button aria-label="Следующие даты">→</button></div>
  <div class="lineup">Загружаем расписание…</div>`
@@ -56,6 +59,7 @@ export function schedule(db,auth,venue,promo){
    }
    for(const [id,sessions] of groups){
      const row=document.createElement('section')
+     row.dataset.movie=id
      row.className='movie listing'
      row.innerHTML=`<img class="poster" src="assets/poster.svg" alt=""><div class="times-content"><h2></h2><small>Все места, включая VIP, бесплатные</small>
        <div class="times"></div><details class="film-reviews"><summary>Рецензии зрителей</summary><div></div></details></div>`
@@ -90,6 +94,14 @@ export function schedule(db,auth,venue,promo){
    const sig=JSON.stringify(all)
    if(sig===last)return
    last=sig
+   stopReel?.()
+   const rail=root.querySelector('.reel')
+   rail.hidden=!all.length
+   if(all.length)stopReel=reel(db,rail,all,(date,id)=>{
+     select(date)
+     const row=[...lineup.children].find(r=>r.dataset.movie===id)
+     row?.scrollIntoView({block:'center',behavior:'smooth'})
+   })
    const days=[...new Set(all.map(m=>m.date))]
    strip.replaceChildren()
    for(const day of days){

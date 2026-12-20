@@ -318,3 +318,87 @@ textarea{width:100%;color:white;background:#141517;font:inherit;border:1px solid
 .gate h1{font-size:clamp(24px,5vw,38px);margin:0}
 .gate p{line-height:1.6;margin:20px auto 28px;max-width:380px}
 .gate .back{margin:0}
+#guest main{max-width:570px;text-align:center}
+#guest .qr svg{margin:22px auto}
+#guest article{overflow-wrap:anywhere}
+#guest h1{margin-top:16px}
+#guest-tools summary{font-weight:bold;cursor:pointer}
+#guest-tools p:first-of-type{margin:16px 0 6px;color:white;font-weight:bold}
+.guest-seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:16px}
+.guest-seats button{background:#34353b;border-radius:10px;padding:12px 5px;font-size:13px}
+.guest-seats button[aria-pressed=true]{background:var(--red);color:white}
+.guest-seats button:disabled{opacity:.42}
+.actions a[target]{align-self:center}
+@font-face{font-family:Screen;src:url(assets/oswald-cyrillic-700-normal.woff2);font-weight:700;font-display:swap}
+#index{overflow-x:clip;--feature-h:clamp(270px,22.5vw,456px)}
+#index:has(.reel:not([hidden])) canvas{top:calc(138px + var(--feature-h))}
+.reel{width:100vw;margin-left:calc(50% - 50vw);overflow:hidden;margin-bottom:8px}
+.stage{position:relative;width:min(73vw,1460px);height:var(--feature-h);margin:auto;container-type:inline-size;touch-action:pan-y pinch-zoom}
+.feature{position:absolute;inset:0;transform:translateX(calc(var(--pos) * (100% + 14px)));overflow:hidden;border-radius:13px;background:#0b141a;transition:transform .52s cubic-bezier(.22,.7,.25,1);isolation:isolate;color:#fff}
+.cinema-slide{cursor:pointer}
+.feature .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.feature .haze{filter:blur(19px) brightness(.46);transform:scale(1.16);z-index:-3}
+.feature .focus{left:auto;width:61%;object-position:center 8%;mask-image:linear-gradient(to right,transparent,#000 34%);z-index:-1}
+.feature:before{content:'';position:absolute;inset:0;z-index:-2;background:linear-gradient(100deg,#071824e6,transparent 95%)}
+.feature .copy{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;height:100%;margin-left:7%;width:45%;gap:1.55cqw;text-shadow:0 2px 8px #0007}
+.feature .copy strong{font:700 3.8cqw/1.1 Screen,Mont,sans-serif;overflow-wrap:anywhere;text-transform:uppercase}
+.feature .copy span{font-size:clamp(12px,1.14cqw,17px);padding:.7em 1.25em;border-radius:9px;background:#c82f32;font-weight:700;text-shadow:none}
+.feature .reel-date,.feature .copy>small,.spot small{font-size:clamp(11px,1.1cqw,16px);text-transform:uppercase;font-weight:bold;letter-spacing:.13em;color:#fffbef}
+.feature.rooms:before{background:radial-gradient(ellipse at 29% 56%,#996e37aa,transparent 51%),linear-gradient(104deg,#041823,#09263470 64%,transparent)}
+.feature.finale:before{background:radial-gradient(ellipse at 30% 54%,#62412780,transparent 48%),linear-gradient(115deg,#100d0b,#45140b80 55%,transparent)}
+.rooms .copy strong{display:grid;grid-template-columns:auto auto;align-items:center;font:700 5.2cqw/.98 Georgia,serif;letter-spacing:-.04em;color:#ffdfa1;text-shadow:0 2px #8e4924,0 5px 16px #0009}
+.rooms strong i{font:700 10cqw/.84 Georgia,serif;grid-row:1/3;margin-right:1cqw}
+.rooms strong small{font-size:2cqw;font-weight:bold;color:white;letter-spacing:.18em}
+.rooms strong em{grid-column:1/-1;color:#ffe9bf;font:700 1.5cqw Mont,sans-serif;text-align:center;margin-top:.7em;letter-spacing:.25em}
+.front .copy strong{font-size:3.85cqw}
+.front strong b{display:block;color:#ff753c;font-size:1.09em}
+.front .focus{object-position:center 14%}
+.ad-slide .creative{left:auto;right:4%;width:45%;object-fit:contain;cursor:zoom-in}
+.ad-slide .copy{cursor:zoom-in}
+.ad-slide .copy strong{font-size:3.1cqw}
+.spot{background:radial-gradient(ellipse at 8% 98%,#263d1a,#080a09 49%)}
+.spot video{cursor:pointer;width:100%;height:100%;max-height:none;object-fit:contain;display:block}
+.spot .bank-mark{position:absolute;left:4%;width:15%;top:46%}
+.spot small{position:absolute;top:6%;right:3%;font-size:11px}
+.stage>button{position:absolute;z-index:2;top:50%;transform:translateY(-50%);border-radius:8px;width:38px;height:40px;background:#c43232;font-size:21px;color:#fff;box-shadow:0 4px 16px #0004}
+.stage>button:enabled:hover{background:#ed4747;color:white}
+.stage .prev{left:-19px}
+.stage .next{right:-19px}
+.pager{display:flex;align-items:center;justify-content:center;gap:6px;max-width:90%;margin:0 auto;height:43px}
+.pager button{height:36px;width:clamp(12px,1.4vw,25px);display:grid;place-items:center}
+.pager button:not(.toggle):after{content:'';width:100%;height:6px;border-radius:5px;background:#434347}
+.pager button[aria-pressed=true]{width:clamp(30px,5vw,90px)}
+.pager button[aria-pressed=true]:after{background:#d53938}
+.pager .toggle{font-size:13px;color:#bbb;min-width:24px}
+@media(max-width:1000px){
+ .stage{width:85vw}
+ .spot .bank-mark{width:12%;left:3%}
+}
+@media(max-width:700px){
+ #index{--feature-h:clamp(184px,46vw,265px)}
+ .stage{width:88vw}
+ .stage>button{width:30px;height:36px;font-size:16px}
+ .stage .prev{left:-15px}
+ .stage .next{right:-15px}
+ .feature{transform:translateX(calc(var(--pos) * (100% + 7px)))}
+ .feature .copy{width:55%;gap:3.2cqw;margin-left:6%}
+ .feature .copy strong{font-size:5cqw}
+ .feature .copy span{font-size:11px;padding:.65em .8em}
+ .rooms .copy strong{font-size:6.1cqw}
+ .rooms strong i{font-size:12cqw}
+ .rooms strong small{font-size:2.35cqw}
+ .rooms strong em{font-size:2.6cqw}
+ .feature .focus{width:54%;object-position:center 9%;mask-image:linear-gradient(to right,transparent,#000 50%)}
+ .feature .reel-date,.feature .copy>small{font-size:10px;letter-spacing:.04em}
+ .rooms .focus{width:63%;object-position:center 14%;mask-image:linear-gradient(to right,transparent 6%,#000 58%)}
+ .spot .bank-mark{display:none}
+ .spot small{font-size:9px;right:5%;top:7%;text-shadow:0 1px 5px black}
+ .ad-slide .copy{width:46%}
+ .ad-slide .copy strong{font-size:4.2cqw}
+ .ad-slide .creative{right:3%;width:44%}
+ .pager{gap:4px}
+}
+@media(prefers-reduced-motion:reduce){.feature{transition:none}}
+@media(max-width:700px){
+ .rooms .focus{mask-image:linear-gradient(to right,transparent 6%,#000 58%),linear-gradient(to top,transparent,#000 17%);mask-composite:intersect}
+}

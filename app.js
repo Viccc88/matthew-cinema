@@ -1,13 +1,13 @@
 import {enter,restricted,invitations} from './invite.js?v=2'
 import {setPaymentLink} from './bar.js?v=invite'
-import {schedule,closeSchedule} from './schedule.js?v=invite'
-import {displayBanner,bannerAdmin,closeBanners} from './banners.js?v=invite'
+import {schedule,closeSchedule} from './schedule.js?v=guest'
+import {displayBanner,bannerAdmin,closeBanners} from './banners.js?v=guest'
 import {manageFilms} from './movies.js?v=invite'
 import {filmPage,filmAdmin,closeFilm} from './film.js?v=invite'
 import {seats,hall} from './data/hall.js'
 import config from './data/cloud.js'
 import * as f from './cinema.js?v=invite'
-import {control,stopControl} from './control.js?v=invite'
+import {control,stopControl} from './control.js?v=guest'
 import {shop,closeBar,watchPayment,ticketStatus,payment} from './bar.js?v=invite'
 const $=q=>document.querySelector(q), main=$('main')
 let film
@@ -230,7 +230,7 @@ async function render(){
  try{
    if(id==='admin'){
      await f.getDoc(f.doc(db,'private/admin'))
-     if(current===page){if(hash==='#invite')await invitations(db);else if(hash==='#films')await manageFilms(db);else if(hash==='#banners')bannerAdmin(db);else if(hash==='#bar')shop(db,auth,true);else {control(db,show,showRef,label);filmAdmin(db);f.addChooser(db,auth,'admin',main.querySelector('form'))}}
+     if(current===page){if(hash==='#invite')await invitations(db);else if(hash==='#films')await manageFilms(db);else if(hash==='#banners')bannerAdmin(db);else if(hash==='#bar')shop(db,auth,true);else {control(db,show,showRef,label,access.address);filmAdmin(db);f.addChooser(db,auth,'admin',main.querySelector('form'))}}
    }else{
      const t=(await f.getDoc(mine())).data()
      if(current!==page)return

@@ -1,3 +1,4 @@
+import {guestTools,linkTools} from './secret.js'
 import {adminOrder,summary} from './bar.js?v=invite'
 import * as f from './cinema.js?v=invite'
 let stream,timer,epoch=0
@@ -13,11 +14,12 @@ export function stopCamera(){
  stream?.getTracks().forEach(t=>t.stop())
  stream=null
 }
-export function control(db,show,ref,label){
+export function control(db,show,ref,label,address){
  const $=q=>document.querySelector(q)
  $('main').innerHTML=`<h1>Управление кинотеатром</h1>
  <div class="admin-links"><a class="primary" href="#invite">Приглашения →</a><a class="primary" href="admin.html#films">Фильмы и сеансы →</a><a class="primary" href="#bar">Товары и фото кинобара →</a><a class="primary" href="#banners">Рекламные баннеры →</a></div><form><h3>Перенести сеанс</h3><label>Дата<input type="date" required></label><label>Время<input type="time" required></label>
  <p>Изменения появятся и в уже купленных билетах.</p><button class="primary">Сохранить</button><output></output></form>
+ <details id="guest-tools" class="panel"></details>
  <details id="film-tools" class="panel"><summary>Постер и рецензии</summary></details>
  <section class="panel"><h2>Проверка билетов</h2><p class="scan-title"></p>
  <div class="stations"><button data-mode="bar" aria-pressed="false">Касса кинобара</button><button data-mode="hall" aria-pressed="false">Вход в зал</button></div>
@@ -29,6 +31,7 @@ export function control(db,show,ref,label){
  <output id="result" aria-live="polite"></output>
  <div id="list">Загрузка билетов…</div></section>`
  $('.scan-title').textContent=f.describe(show)
+ const updateGuest=guestTools(db,show,ref,label,address)
  let records=[],filter=0
  const result=$('#result')
  const number=t=>'№ '+t.code.slice(0,10).toUpperCase()
@@ -46,8 +49,9 @@ export function control(db,show,ref,label){
        <small>Заказ ${number(t)} · ${(t.price??250).toLocaleString('ru-RU')} ₽</small>
        <div class="buyer" style="overflow-wrap:anywhere"></div>
        <div class="actions">${t.used?'':'<button>Отметить проход</button>'}<button class="remove">Удалить билет</button></div>`
-     item.querySelector('.buyer').textContent=t.email||'Почта не указана'
+     item.querySelector('.buyer').textContent=t.guest?'Секретный билет · без регистрации':t.email||'Почта не указана'
      item.querySelectorAll('button').forEach(b=>b.onclick=()=>change(record,b.classList.contains('remove'),b))
+     if(t.guest&&!t.used)item.append(linkTools(record.id))
      if(t.bar)item.append(adminOrder(record.ref,t,db))
      list.append(item)
    }
@@ -78,6 +82,7 @@ export function control(db,show,ref,label){
  }
  unsubscribe=f.onSnapshot(f.collection(db,'tickets'),snap=>{
    records=snap.docs.sort((a,b)=>a.data().seat-b.data().seat)
+   updateGuest(records)
    draw()
  },()=>{$('#list').textContent='Не удалось загрузить билеты. Обновите страницу.'})
  $('[type=date]').value=show.date
