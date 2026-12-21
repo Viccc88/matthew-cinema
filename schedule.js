@@ -1,4 +1,4 @@
-import {reel} from './reel.js'
+import {reel} from './reel.js?v=short'
 import * as f from './cinema.js?v=invite'
 import {filmPage,closeFilm} from './film.js?v=invite'
 import {closeBanners} from './banners.js?v=guest'
@@ -96,8 +96,8 @@ export function schedule(db,auth,venue,promo){
    last=sig
    stopReel?.()
    const rail=root.querySelector('.reel')
-   rail.hidden=!all.length
-   if(all.length)stopReel=reel(db,rail,all,(date,id)=>{
+   rail.hidden=false
+   stopReel=reel(db,rail,all,(date,id)=>{
      select(date)
      const row=[...lineup.children].find(r=>r.dataset.movie===id)
      row?.scrollIntoView({block:'center',behavior:'smooth'})

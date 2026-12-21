@@ -402,3 +402,24 @@ textarea{width:100%;color:white;background:#141517;font:inherit;border:1px solid
 @media(max-width:700px){
  .rooms .focus{mask-image:linear-gradient(to right,transparent 6%,#000 58%),linear-gradient(to top,transparent,#000 17%);mask-composite:intersect}
 }
+.feature.winter{background:linear-gradient(95deg,#07152f 4%,#061d46ed 25%,#09356580 48%,transparent 78%),url(assets/vlog-poster.jpg) center 44%/cover;color:#fff}
+.winter:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 8% 10%,#ffffff66 1px,transparent 2px) 0 0/83px 97px,radial-gradient(circle at 5% 10%,#fff9 1px,transparent 2px) 0 0/153px 61px;mask-image:linear-gradient(110deg,black,transparent 65%)}
+.snow-title{margin-left:8%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;height:100%;gap:1.55cqw}
+.snow-title small{font-size:clamp(11px,1.05cqw,17px);text-transform:uppercase;letter-spacing:.13em;color:#d4eaff;font-weight:700}
+.snow-title strong{font:700 6.1cqw/.94 Georgia,serif;text-shadow:0 3px 20px #0006;letter-spacing:-.04em}
+.snow-title i{display:block;color:#ffdc91;margin-left:18%;font-size:1.13em;white-space:nowrap}
+.snow-title span{font-size:clamp(12px,1.15cqw,17px);background:#d32e36;padding:.8em 1.15em;border-radius:10px}
+.winter:hover span{background:#ee4247}
+#watch main{max-width:1080px;padding-top:24px}
+#watch video{max-height:72vh;aspect-ratio:16/9;background:#000;border-radius:14px;display:block;margin-bottom:20px}
+#watch h1{margin:0 0 6px}
+#watch .row{justify-content:space-between;flex-wrap:wrap;gap:12px}
+#watch p{margin:0}
+#watch output{color:#dedede}
+@media(max-width:700px){
+ .snow-title{gap:3.4cqw}
+ .snow-title strong{font-size:8.7cqw}
+ .snow-title small{font-size:9px;letter-spacing:.06em}
+ .snow-title span{font-size:11px}
+ .feature.winter{background-position:center,64% center}
+}

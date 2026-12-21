@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Мой день на ёлке — Matthew Cinema</title>
+<meta property="og:title" content="Мой день на ёлке · Matthew Cinema">
+<meta property="og:description" content="Короткометражный фильм. Смотреть бесплатно без регистрации.">
+<meta property="og:image" content="https://viccc88.github.io/matthew-cinema/assets/vlog-poster.jpg">
+<link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="style.css?v=short">
+</head><body id="watch">
+<header><nav class="wrap"><a class="brand" href="./"><img width="46" height="46" src="assets/favicon.svg" alt=""><span>Matthew<br><em>Cinema</em></span></a></nav></header>
+<main class="wrap">
+<video playsinline controls preload="metadata" poster="assets/vlog-poster.jpg" aria-label="Мой день на ёлке"></video>
+<div class="row"><div><h1>Мой день на ёлке</h1><p>Короткометражный фильм · 8 мин 22 с · Бесплатно</p></div>
+<button class="primary" id="copy">Скопировать ссылку</button></div>
+<output role="status"></output><p id="error" hidden>Не удалось загрузить фильм. <button onclick="location.reload()">Попробовать ещё раз</button></p>
+</main>
+<script src="assets/hls.light.min.js"></script>
+<script>
+const video=document.querySelector('video'),src='assets/vlog/film.m3u8'
+const fail=()=>document.querySelector('#error').hidden=false
+if(video.canPlayType('application/vnd.apple.mpegurl') && !window.Hls?.isSupported()){
+ video.src=src
+ video.onerror=fail
+}else if(window.Hls?.isSupported()){
+ const hls=new Hls({maxBufferLength:18})
+ hls.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal)fail()})
+ hls.loadSource(src)
+ hls.attachMedia(video)
+}else fail()
+document.querySelector('#copy').onclick=async()=>{
+ const url=new URL('vlog.html',location.href).href
+ try{await navigator.clipboard.writeText(url);document.querySelector('output').textContent='Ссылка скопирована. Открывается без регистрации.'}
+ catch{prompt('Скопируйте ссылку',url)}
+}
+</script></body></html>

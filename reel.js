@@ -17,7 +17,7 @@ export function reel(db,root,films,choose){
  let slides=[],current=0,timer,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,visible=true,start
  const entries=new Map()
  function tile(key,html){
-   const item=document.createElement('div')
+   const item=document.createElement(key==='short'?'a':'div')
    item.className='feature'
    item.innerHTML=html
    stage.prepend(item)
@@ -28,6 +28,9 @@ export function reel(db,root,films,choose){
  function art(item,url){
    for(const img of item.querySelectorAll('img.art'))img.src=url||'assets/poster.svg'
  }
+ const short=tile('short','<div class="snow-title"><small>Короткометражный фильм · 8 мин</small><strong>Мой день <i>на ёлке</i></strong><span>▶ &nbsp; Смотреть бесплатно</span></div>')
+ short.href='vlog.html'
+ short.classList.add('winter')
  for(const [id,m] of titles){
    const item=tile('film'+id,`<img class="art haze" alt=""><img class="art focus" alt=""><div class="copy">
     <div class="reel-date"></div><strong></strong><span>К сеансам →</span></div>`)
