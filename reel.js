@@ -28,7 +28,7 @@ export function reel(db,root,films,choose){
  function art(item,url){
    for(const img of item.querySelectorAll('img.art'))img.src=url||'assets/poster.svg'
  }
- const short=tile('short','<div class="snow-title"><small>Короткометражный фильм · 8 мин</small><strong>Мой день <i>на ёлке</i></strong><span>▶ &nbsp; Смотреть бесплатно</span></div>')
+ const short=tile('short','<div class="snow-title"><small>Короткометражный фильм · 8 мин</small><strong>Мой день <i>на ёлке</i></strong><span>▶ &nbsp; Смотреть бесплатно</span><b class="ai-credit"><img src="assets/openai.svg" alt="" width="18" height="18">Создано с помощью ИИ OpenAI</b></div>')
  short.href='vlog.html'
  short.classList.add('winter')
  for(const [id,m] of titles){

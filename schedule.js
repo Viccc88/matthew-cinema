@@ -1,4 +1,4 @@
-import {reel} from './reel.js?v=short'
+import {reel} from './reel.js?v=credits'
 import * as f from './cinema.js?v=invite'
 import {filmPage,closeFilm} from './film.js?v=invite'
 import {closeBanners} from './banners.js?v=guest'

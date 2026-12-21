@@ -423,3 +423,10 @@ textarea{width:100%;color:white;background:#141517;font:inherit;border:1px solid
  .snow-title span{font-size:11px}
  .feature.winter{background-position:center,64% center}
 }
+.ai-credit{display:flex;align-items:center;gap:10px}
+#watch p.ai-credit{margin-top:22px;border-top:1px solid var(--line);padding-top:18px;font-size:15px}
+.ai-credit img{flex:none}
+.ai-credit b{color:#fff}
+.snow-title:has(.ai-credit){gap:1.05cqw}
+.snow-title .ai-credit{font-size:clamp(11px,1.04cqw,16px);text-shadow:0 1px 5px #000;gap:6px}
+@media(max-width:700px){.snow-title:has(.ai-credit){gap:2cqw}.snow-title .ai-credit{font-size:10px}.snow-title .ai-credit img{width:15px}}

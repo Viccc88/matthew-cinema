@@ -1,6 +1,6 @@
 import {enter,restricted,invitations} from './invite.js?v=2'
 import {setPaymentLink} from './bar.js?v=invite'
-import {schedule,closeSchedule} from './schedule.js?v=short'
+import {schedule,closeSchedule} from './schedule.js?v=credits'
 import {displayBanner,bannerAdmin,closeBanners} from './banners.js?v=guest'
 import {manageFilms} from './movies.js?v=invite'
 import {filmPage,filmAdmin,closeFilm} from './film.js?v=invite'
