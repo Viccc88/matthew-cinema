@@ -6,7 +6,7 @@
 <meta property="og:title" content="Мой день на ёлке · Matthew Cinema">
 <meta property="og:description" content="Короткометражный фильм. Смотреть бесплатно без регистрации.">
 <meta property="og:image" content="https://viccc88.github.io/matthew-cinema/assets/vlog-poster.jpg">
-<link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="style.css?v=credits">
+<link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="style.css?v=comments">
 </head><body id="watch">
 <header><nav class="wrap"><a class="brand" href="./"><img width="46" height="46" src="assets/favicon.svg" alt=""><span>Matthew<br><em>Cinema</em></span></a></nav></header>
 <main class="wrap">
@@ -15,7 +15,22 @@
 <button class="primary" id="copy">Скопировать ссылку</button></div>
 <p class="ai-credit"><img src="assets/openai.svg" alt="" width="26" height="26"><span>Видео полностью создано с помощью ИИ компании <b>OpenAI</b> — спонсора сайта.</span></p>
 <output role="status"></output><p id="error" hidden>Не удалось загрузить фильм. <button onclick="location.reload()">Попробовать ещё раз</button></p>
+<section id="discussion" aria-labelledby="discussion-title">
+<h2 id="discussion-title">Комментарии</h2>
+<form id="comment-form">
+<label>Имя или псевдоним<input name="nickname" maxlength="36" placeholder="Как вас подписать?" required></label>
+<label>Ваш отзыв<textarea name="body" rows="3" maxlength="2000" placeholder="Что запомнилось в фильме?" required></textarea></label>
+<div class="row"><label>Оценка <select name="rating"><option value="0">Без оценки</option>
+<option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select></label>
+<button class="primary" type="submit" disabled>Опубликовать</button></div>
+<small>Имя и отзыв увидят все, у кого есть ссылка на фильм.</small>
+</form>
+<output id="feedback" aria-live="polite"></output>
+<div id="comments">Загрузка комментариев…</div>
+<button id="earlier" hidden>Показать ещё</button>
+</section>
 </main>
+<script type="module" src="comments.js"></script>
 <script src="assets/hls.light.min.js"></script>
 <script>
 const video=document.querySelector('video'),src='assets/vlog/film.m3u8'

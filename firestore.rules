@@ -11,6 +11,38 @@ service cloud.firestore {
   }
   function allowed() {return invited() || admin();}
   function member() {return verified() && allowed();}
+  match /vlogComments/{id} {
+    allow read: if true;
+    allow create: if request.auth!=null && id.matches('[0-9a-f-]{36}') &&
+      validComment(request.resource.data) &&
+      getAfter(/databases/$(database)/documents/vlogAuthors/$(id)).data.uid == request.auth.uid &&
+      getAfter(/databases/$(database)/documents/vlogCooldown/$(request.auth.uid)).data.at == request.time &&
+      getAfter(/databases/$(database)/documents/vlogCooldown/$(request.auth.uid)).data.id == id;
+    allow delete: if request.auth!=null && (admin() ||
+      get(/databases/$(database)/documents/vlogAuthors/$(id)).data.uid == request.auth.uid);
+    function validComment(c) {
+      return c.keys().hasOnly(['name','body','rating','at']) && c.at==request.time &&
+        c.name is string && c.name.size()<=36 && c.name.matches('.*[^ \\t\\n\\r].*') &&
+        c.body is string && c.body.size()<=2000 && c.body.matches('(?s).*[^ \\t\\n\\r].*') &&
+        c.rating is int && c.rating>=0 && c.rating<=5;
+    }
+  }
+  match /vlogAuthors/{id} {
+    allow read: if request.auth!=null && resource.data.uid==request.auth.uid;
+    allow create: if request.auth!=null && request.resource.data=={'uid':request.auth.uid} &&
+      !exists(/databases/$(database)/documents/vlogComments/$(id)) &&
+      getAfter(/databases/$(database)/documents/vlogComments/$(id)).data.at == request.time;
+    allow delete: if request.auth!=null && (admin() || resource.data.uid==request.auth.uid) &&
+      !existsAfter(/databases/$(database)/documents/vlogComments/$(id));
+  }
+  match /vlogCooldown/{uid} {
+    allow get: if request.auth!=null && uid==request.auth.uid;
+    allow create,update: if request.auth!=null && uid==request.auth.uid &&
+      request.resource.data.keys().hasOnly(['at','id']) && request.resource.data.at==request.time &&
+      request.resource.data.id.matches('[0-9a-f-]{36}') &&
+      (resource==null || request.time >= resource.data.at+duration.value(30,'s'));
+  }
+
   match /passes/{uid} {
     allow create,update: if request.auth != null && request.auth.uid == uid &&
       request.resource.data == get(/databases/$(database)/documents/private/invite).data;

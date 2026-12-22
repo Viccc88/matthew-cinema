@@ -430,3 +430,18 @@ textarea{width:100%;color:white;background:#141517;font:inherit;border:1px solid
 .snow-title:has(.ai-credit){gap:1.05cqw}
 .snow-title .ai-credit{font-size:clamp(11px,1.04cqw,16px);text-shadow:0 1px 5px #000;gap:6px}
 @media(max-width:700px){.snow-title:has(.ai-credit){gap:2cqw}.snow-title .ai-credit{font-size:10px}.snow-title .ai-credit img{width:15px}}
+#discussion{margin:36px 0 0;padding-top:28px;border-top:1px solid var(--line)}
+#discussion h2{font-size:24px}
+#comment-form{max-width:none}
+#comment-form input{max-width:390px}
+#comment-form textarea{display:block;margin:6px 0 16px}
+#comment-form select{font:inherit;background:#141517;color:#ffda8b;border:1px solid var(--line);border-radius:8px;padding:10px;margin-left:6px}
+#comment-form small{display:block;font-size:12px;margin-top:12px}
+#comments article{padding:20px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.comment-info{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;margin-bottom:8px}
+.comment-info small{color:#ffda8b}
+.comment-info time,#comments button{font-size:13px;color:#b8b8bf}
+#comments p{white-space:pre-wrap;color:#eee}
+#comments button{margin-top:9px}
+#comments button:hover{color:#ff7373}
+#earlier{margin-top:18px}
