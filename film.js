@@ -1,5 +1,5 @@
-import * as raw from './assets/services.js?v=invite'
-import * as f from './cinema.js?v=invite'
+import * as raw from './assets/services.js?v=comments'
+import * as f from './cinema.js?v=news'
 const fallback='assets/poster.svg'
 const observers=[]
 export function closeFilm(){observers.splice(0).forEach(stop=>stop())}

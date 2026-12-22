@@ -1,6 +1,6 @@
-import {doc as rawDoc} from './assets/services.js?v=invite'
-import * as f from './cinema.js?v=invite'
-import {encode} from './film.js?v=invite'
+import {doc as rawDoc} from './assets/services.js?v=comments'
+import * as f from './cinema.js?v=news'
+import {encode} from './film.js?v=news'
 export async function manageFilms(db){
  const main=document.querySelector('main')
  main.innerHTML=`<a class="back" href="admin.html">← Управление кинотеатром</a>

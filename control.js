@@ -1,6 +1,6 @@
-import {guestTools,linkTools} from './secret.js'
-import {adminOrder,summary} from './bar.js?v=invite'
-import * as f from './cinema.js?v=invite'
+import {guestTools,linkTools} from './secret.js?v=news'
+import {adminOrder,summary} from './bar.js?v=news'
+import * as f from './cinema.js?v=news'
 let stream,timer,epoch=0
 let unsubscribe
 export function stopControl(){
@@ -17,7 +17,7 @@ export function stopCamera(){
 export function control(db,show,ref,label,address){
  const $=q=>document.querySelector(q)
  $('main').innerHTML=`<h1>Управление кинотеатром</h1>
- <div class="admin-links"><a class="primary" href="#invite">Приглашения →</a><a class="primary" href="admin.html#films">Фильмы и сеансы →</a><a class="primary" href="#bar">Товары и фото кинобара →</a><a class="primary" href="#banners">Рекламные баннеры →</a></div><form><h3>Перенести сеанс</h3><label>Дата<input type="date" required></label><label>Время<input type="time" required></label>
+ <div class="admin-links"><a class="primary" href="#news">Управление новостями →</a><a class="primary" href="#invite">Приглашения →</a><a class="primary" href="admin.html#films">Фильмы и сеансы →</a><a class="primary" href="#bar">Товары и фото кинобара →</a><a class="primary" href="#banners">Рекламные баннеры →</a></div><form><h3>Перенести сеанс</h3><label>Дата<input type="date" required></label><label>Время<input type="time" required></label>
  <p>Изменения появятся и в уже купленных билетах.</p><button class="primary">Сохранить</button><output></output></form>
  <details id="guest-tools" class="panel"></details>
  <details id="film-tools" class="panel"><summary>Постер и рецензии</summary></details>

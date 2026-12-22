@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru"><head><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Новости — Matthew Cinema</title>
+<link rel="icon" type="image/svg+xml" sizes="any" href="assets/favicon.svg">
+<link rel="stylesheet" href="style.css?v=news">
+</head><body class="locked" id="news">
+<header><nav class="wrap"><a class="brand" href="./"><svg width="48" height="48" viewBox="0 0 48 48" fill="#ec4141"><rect width="48" height="48" rx="14"/><path fill="white" d="M8 36V12h7l9 12 9-12h7v24h-7V23l-9 12-9-12v13z"/></svg><span>Matthew<br><em>Cinema</em></span></a>
+<a class="navlink" href="./#schedule">Расписание</a><a class="news-link" href="news.html">Новости</a><a class="snacks" href="bar.html">Кинобар</a><a class="mine" href="tickets.html"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 5h20v4a3 3 0 0 0 0 6v4H2v-4a3 3 0 0 0 0-6Z"/><path d="M15 5v14" stroke-dasharray="3 2"/></svg>Мои билеты</a></nav></header>
+<canvas width="1200" height="900" aria-hidden="true"></canvas>
+<main class="wrap">Загрузка…</main>
+<template id="comments-template"><section id="discussion" aria-labelledby="discussion-title">
+<h2 id="discussion-title">Комментарии</h2>
+<form id="comment-form">
+<label>Имя или псевдоним<input name="nickname" maxlength="36" placeholder="Как вас подписать?" required></label>
+<label>Комментарий<textarea name="body" rows="3" maxlength="2000" placeholder="Что вы думаете?" required></textarea></label>
+<div class="row"><input type="hidden" name="rating" value="0">
+<button class="primary" type="submit" disabled>Опубликовать</button></div>
+<small>Имя и комментарий видны читателям этой новости.</small>
+</form>
+<output id="feedback" aria-live="polite"></output>
+<div id="comments">Загрузка комментариев…</div>
+<button id="earlier" hidden>Показать ещё</button>
+</section>
+</template>
+<footer class="wrap"><a href="admin.html">Администратор</a><button hidden id="logout">Выйти</button></footer>
+<script src="landscape.js"></script><script type="module" src="news-page.js"></script>
+</body></html>

@@ -1,6 +1,7 @@
-import {doc,onSnapshot} from './assets/services.js?v=invite'
-import {zoomable} from './bar.js?v=invite'
-import {read,local} from './banners.js?v=guest'
+import {subscribeNews,articleLink,photo} from './news.js'
+import {doc,onSnapshot} from './assets/services.js?v=comments'
+import {zoomable} from './bar.js?v=news'
+import {read,local} from './banners.js?v=news'
 
 export function reel(db,root,films,choose){
  const movies=new Map()
@@ -17,7 +18,7 @@ export function reel(db,root,films,choose){
  let slides=[],current=0,timer,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,visible=true,start
  const entries=new Map()
  function tile(key,html){
-   const item=document.createElement(key==='short'?'a':'div')
+   const item=document.createElement(key==='short'||key.startsWith('news:')?'a':'div')
    item.className='feature'
    item.innerHTML=html
    stage.prepend(item)
@@ -110,6 +111,18 @@ export function reel(db,root,films,choose){
    move(0)
  }
  refresh()
+ const stopNews=subscribeNews(news=>{
+   for(const [key,item] of entries)if(key.startsWith('news:')){item.remove();entries.delete(key)}
+   for(const n of news.filter(n=>n.banner)){
+     const a=tile('news:'+n.id,'<img alt="" class="art haze"><img alt="" class="art focus"><div class="copy"><small></small><strong></strong><span>Читать →</span></div>')
+     a.classList.add('news-slide')
+     a.href=articleLink(n.id)
+     a.querySelector('small').textContent=n.category
+     a.querySelector('strong').textContent=n.title
+     photo(n,a.querySelector('.focus'),src=>art(a,src))
+   }
+   refresh()
+ })
  const ads=onSnapshot(doc(db,'public/banners'),snap=>{
    for(const [key,item] of entries)if(key.startsWith('ad:')){
      item.stop?.();item.remove();entries.delete(key)
@@ -144,7 +157,7 @@ export function reel(db,root,films,choose){
  observer.observe(root)
  document.addEventListener('visibilitychange',play)
  return ()=>{
-   ads();observer.disconnect();document.removeEventListener('visibilitychange',play)
+   stopNews();ads();observer.disconnect();document.removeEventListener('visibilitychange',play)
    paused=true;clearTimeout(timer);video.pause()
    for(const item of entries.values())item.stop?.()
    root.replaceChildren()

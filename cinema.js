@@ -1,5 +1,5 @@
-import * as api from './assets/services.js?v=invite'
-export * from './assets/services.js?v=invite'
+import * as api from './assets/services.js?v=comments'
+export * from './assets/services.js?v=comments'
 export const original={price:0,active:true}
 const param=new URLSearchParams(location.search).get('film')
 export const filmId=/^[a-f0-9-]{36}$/.test(param)?param:''

@@ -1,4 +1,4 @@
-import * as f from './cinema.js?v=invite'
+import * as f from './cinema.js?v=news'
 import {seats} from './data/hall.js'
 const random=()=>crypto.randomUUID().replaceAll('-','')
 function link(key){

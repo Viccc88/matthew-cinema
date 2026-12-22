@@ -43,6 +43,68 @@ service cloud.firestore {
       (resource==null || request.time >= resource.data.at+duration.value(30,'s'));
   }
 
+  function published(n) {
+    return n.live && n.at<=request.time.toMillis() && (n.open || allowed());
+  }
+  function article(id) {
+    return get(/databases/$(database)/documents/news/$(id)).data;
+  }
+  match /newsIndex/{id} {
+    allow read: if allowed();
+    allow write: if admin() && (request.resource==null || request.resource.data.keys().hasOnly(['at','revision']));
+  }
+  match /public/alert {
+    allow get: if allowed();
+    allow write: if admin() && request.resource.data.text is string &&
+      request.resource.data.text.size()<=300 && request.resource.data.active is bool;
+  }
+  match /news/{post} {
+    allow get: if admin() || published(resource.data);
+    allow list,delete: if admin();
+    allow create,update: if admin() && request.resource.data.at is int &&
+      request.resource.data.open is bool && request.resource.data.live is bool &&
+      request.resource.data.comments is bool && request.resource.data.title.size()<=140;
+    match /photos/{id} {
+      allow get: if admin() || published(article(post));
+      allow list,delete: if admin();
+      allow create,update: if admin() && request.resource.data.image is string && request.resource.data.image.size()<=700000;
+    }
+    match /reactions/{uid} {
+      allow read: if admin() || published(article(post));
+      allow create,update: if request.auth!=null && uid==request.auth.uid && published(article(post)) &&
+        request.resource.data.keys().hasOnly(['emoji']) && request.resource.data.emoji in ['❤️','🔥','👍','😂'];
+      allow delete: if admin() || (request.auth!=null && uid==request.auth.uid);
+    }
+    function discussion() {
+      let n=article(post);
+      return published(n) && n.comments;
+    }
+
+  match /vlogComments/{id} {
+    allow read: if admin() || discussion();
+    allow create: if discussion() && request.auth!=null && id.matches('[0-9a-f-]{36}') &&
+      validComment(request.resource.data) &&
+      getAfter(/databases/$(database)/documents/news/$(post)/vlogAuthors/$(id)).data.uid == request.auth.uid &&
+      getAfter(/databases/$(database)/documents/vlogCooldown/$(request.auth.uid)).data.at == request.time &&
+      getAfter(/databases/$(database)/documents/vlogCooldown/$(request.auth.uid)).data.id == id;
+    allow delete: if request.auth!=null && (admin() ||
+      get(/databases/$(database)/documents/news/$(post)/vlogAuthors/$(id)).data.uid == request.auth.uid);
+    function validComment(c) {
+      return c.keys().hasOnly(['name','body','rating','at']) && c.at==request.time &&
+        c.name is string && c.name.size()<=36 && c.name.matches('.*[^ \\t\\n\\r].*') &&
+        c.body is string && c.body.size()<=2000 && c.body.matches('(?s).*[^ \\t\\n\\r].*') &&
+        c.rating is int && c.rating>=0 && c.rating<=5;
+    }
+  }
+  match /vlogAuthors/{id} {
+    allow read: if admin() || (request.auth!=null && resource.data.uid==request.auth.uid);
+    allow create: if request.auth!=null && request.resource.data=={'uid':request.auth.uid} &&
+      !exists(/databases/$(database)/documents/news/$(post)/vlogComments/$(id)) &&
+      getAfter(/databases/$(database)/documents/news/$(post)/vlogComments/$(id)).data.at == request.time;
+    allow delete: if request.auth!=null && (admin() || resource.data.uid==request.auth.uid) &&
+      !existsAfter(/databases/$(database)/documents/news/$(post)/vlogComments/$(id));
+  }
+  }
   match /passes/{uid} {
     allow create,update: if request.auth != null && request.auth.uid == uid &&
       request.resource.data == get(/databases/$(database)/documents/private/invite).data;

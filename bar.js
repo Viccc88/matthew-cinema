@@ -1,4 +1,4 @@
-import * as f from './cinema.js?v=invite'
+import * as f from './cinema.js?v=news'
 let link
 export function setPaymentLink(url){link=url}
 const states={pending:'Ожидает оплаты',review:'На проверке',paid:'Оплачен',issued:'Выдан'}

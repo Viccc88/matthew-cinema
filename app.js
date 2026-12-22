@@ -1,14 +1,16 @@
-import {enter,restricted,invitations} from './invite.js?v=2'
-import {setPaymentLink} from './bar.js?v=invite'
-import {schedule,closeSchedule} from './schedule.js?v=credits'
-import {displayBanner,bannerAdmin,closeBanners} from './banners.js?v=guest'
-import {manageFilms} from './movies.js?v=invite'
-import {filmPage,filmAdmin,closeFilm} from './film.js?v=invite'
+import {watchNews,homeNews} from './news.js'
+import {newsEditor} from './news-editor.js'
+import {enter,restricted,invitations} from './invite.js?v=news'
+import {setPaymentLink} from './bar.js?v=news'
+import {schedule,closeSchedule} from './schedule.js?v=news'
+import {displayBanner,bannerAdmin,closeBanners} from './banners.js?v=news'
+import {manageFilms} from './movies.js?v=news'
+import {filmPage,filmAdmin,closeFilm} from './film.js?v=news'
 import {seats,hall} from './data/hall.js'
 import config from './data/cloud.js'
-import * as f from './cinema.js?v=invite'
-import {control,stopControl} from './control.js?v=guest'
-import {shop,closeBar,watchPayment,ticketStatus,payment} from './bar.js?v=invite'
+import * as f from './cinema.js?v=news'
+import {control,stopControl} from './control.js?v=news'
+import {shop,closeBar,watchPayment,ticketStatus,payment} from './bar.js?v=news'
 const $=q=>document.querySelector(q), main=$('main')
 let film
 const app=f.initializeApp(config),auth=f.getAuth(app),db=f.getFirestore(app)
@@ -116,6 +118,7 @@ if(access===null){
 }
 if(access){
 document.body.classList.remove('locked')
+watchNews(db)
 Object.assign(f.original,{date:access.date,time:access.time,title:access.title})
 setPaymentLink(access.link)
 const address=f.escapeTitle(access.address)
@@ -133,7 +136,7 @@ const rates='Все места, включая VIP, бесплатные'
 const promo=(screen,parent=main)=>displayBanner(db,screen,parent)
 function home(){
  main.innerHTML=`<section id="schedule-grid"></section>${venue}
- <section class="partners"><h3>Спонсоры показа</h3><div>
+ <section id="headlines" hidden></section><section class="partners"><h3>Спонсоры показа</h3><div>
  <b><img class="vic-brand" src="assets/vic-brand.svg" alt="Vic Банк"></b>
  <b><img src="assets/openai.svg" alt="">OpenAI</b>
  <b><img src="assets/favicon.svg" alt=""><span>Matthew Cinema</span></b>
@@ -142,6 +145,7 @@ function home(){
  <b><img src="assets/anthropic.svg" alt="">Anthropic</b>
  </div></section>`
  schedule(db,auth,venue,promo)
+ homeNews()
 }
 function map(){
  if(busy.has(selected))selected=0
@@ -230,7 +234,7 @@ async function render(){
  try{
    if(id==='admin'){
      await f.getDoc(f.doc(db,'private/admin'))
-     if(current===page){if(hash==='#invite')await invitations(db);else if(hash==='#films')await manageFilms(db);else if(hash==='#banners')bannerAdmin(db);else if(hash==='#bar')shop(db,auth,true);else {control(db,show,showRef,label,access.address);filmAdmin(db);f.addChooser(db,auth,'admin',main.querySelector('form'))}}
+     if(current===page){if(hash==='#news')await newsEditor(db);else if(hash==='#invite')await invitations(db);else if(hash==='#films')await manageFilms(db);else if(hash==='#banners')bannerAdmin(db);else if(hash==='#bar')shop(db,auth,true);else {control(db,show,showRef,label,access.address);filmAdmin(db);f.addChooser(db,auth,'admin',main.querySelector('form'))}}
    }else{
      const t=(await f.getDoc(mine())).data()
      if(current!==page)return

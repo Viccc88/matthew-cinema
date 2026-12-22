@@ -1,8 +1,8 @@
-import {reel} from './reel.js?v=credits'
-import * as f from './cinema.js?v=invite'
-import {filmPage,closeFilm} from './film.js?v=invite'
-import {closeBanners} from './banners.js?v=guest'
-import {collection,doc} from './assets/services.js?v=invite'
+import {reel} from './reel.js?v=news'
+import * as f from './cinema.js?v=news'
+import {filmPage,closeFilm} from './film.js?v=news'
+import {closeBanners} from './banners.js?v=news'
+import {collection,doc} from './assets/services.js?v=comments'
 const stops=[],live=[]
 export function closeSchedule(){
  stops.splice(0).forEach(fn=>fn())
@@ -18,7 +18,7 @@ export function schedule(db,auth,venue,promo){
  const root=document.querySelector('#schedule-grid')
  let stopReel
  stops.push(()=>stopReel?.())
- root.innerHTML=`<section class="reel" aria-label="Афиша и реклама"></section><div class="date-head"><h1 id="schedule">Расписание сеансов</h1>
+ root.innerHTML=`<section class="reel" aria-label="Афиша и реклама"></section><aside id="urgent" hidden></aside><div class="date-head"><h1 id="schedule">Расписание сеансов</h1>
  <label class="calendar" title="Выбрать дату"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18"/></svg><input aria-label="Выбрать дату" type="date"></label></div>
  <div class="date-row"><button aria-label="Предыдущие даты">←</button><div class="date-strip"></div><button aria-label="Следующие даты">→</button></div>
  <div class="lineup">Загружаем расписание…</div>`

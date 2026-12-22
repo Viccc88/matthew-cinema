@@ -1,4 +1,4 @@
-import * as f from './assets/services.js?v=invite'
+import * as f from './assets/services.js?v=comments'
 const key='mc-invitation:'+new URL('.',location.href).pathname
 const pattern=/^[a-f0-9-]{36}$/
 const token=location.hash.startsWith('#invite=')?location.hash.slice(8):''

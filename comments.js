@@ -1,10 +1,11 @@
 import * as f from './assets/services.js?v=comments'
 import config from './data/cloud.js'
 const app=f.initializeApp(config),db=f.getFirestore(app),auth=f.getAuth(app)
+const path=document.querySelector('#discussion').dataset.path||''
 const form=document.querySelector('#comment-form'),submit=form.querySelector('button')
 const list=document.querySelector('#comments'),out=document.querySelector('#feedback'),more=document.querySelector('#earlier')
-const ref=id=>f.doc(db,'vlogComments',id)
-const owner=id=>f.doc(db,'vlogAuthors',id)
+const ref=id=>f.doc(db,path+'vlogComments',id)
+const owner=id=>f.doc(db,path+'vlogAuthors',id)
 let moderator=false,own=new Set(),rows=[],size=30,stop,stopOwners,ready=false
 const date=new Intl.DateTimeFormat('ru',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})
 function draw(){
@@ -40,7 +41,7 @@ function draw(){
 }
 function load(){
  stop?.()
- stop=f.onSnapshot(f.query(f.collection(db,'vlogComments'),f.orderBy('at','desc'),f.limit(size+1)),snap=>{
+ stop=f.onSnapshot(f.query(f.collection(db,path+'vlogComments'),f.orderBy('at','desc'),f.limit(size+1)),snap=>{
    rows=snap.docs.filter(d=>d.data().at)
    ready=true
    draw()
@@ -54,7 +55,7 @@ auth.onAuthStateChanged(async user=>{
  moderator=false
  draw()
  if(!user)return
- stopOwners=f.onSnapshot(f.query(f.collection(db,'vlogAuthors'),f.where('uid','==',user.uid)),snap=>{
+ stopOwners=f.onSnapshot(f.query(f.collection(db,path+'vlogAuthors'),f.where('uid','==',user.uid)),snap=>{
    own=new Set(snap.docs.map(d=>d.id));draw()
  })
  if(user.emailVerified){
